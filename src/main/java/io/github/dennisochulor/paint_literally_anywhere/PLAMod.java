@@ -3,6 +3,7 @@ package io.github.dennisochulor.paint_literally_anywhere;
 import com.mojang.datafixers.DSL;
 import io.github.dennisochulor.paint_literally_anywhere.block.ModBlockEntities;
 import io.github.dennisochulor.paint_literally_anywhere.block.ModBlocks;
+import io.github.dennisochulor.paint_literally_anywhere.block.PaintedBlockDrops;
 import io.github.dennisochulor.paint_literally_anywhere.item.ModComponents;
 import io.github.dennisochulor.paint_literally_anywhere.item.ModItems;
 import io.github.dennisochulor.paint_literally_anywhere.network.ModNetworking;
@@ -41,6 +42,7 @@ public class PLAMod implements ModInitializer {
         ModBlocks.init();
         ModBlockEntities.init();
         ModAttachmentTypes.init();
+        PaintedBlockDrops.init();
 
         ItemComponentTooltipProviderRegistry.addFirst(ModComponents.PAINT_BRUSH);
 

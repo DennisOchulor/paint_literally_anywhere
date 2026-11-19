@@ -2,11 +2,15 @@ package io.github.dennisochulor.paint_literally_anywhere.item;
 
 import com.mojang.serialization.Codec;
 import io.github.dennisochulor.paint_literally_anywhere.PLAMod;
+import io.github.dennisochulor.paint_literally_anywhere.shape.QuadInstance;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+
+import java.util.List;
 
 public final class ModComponents {
     private ModComponents() {}
@@ -15,6 +19,12 @@ public final class ModComponents {
             "paint_brush",
             PaintBrushProperties.CODEC,
             PaintBrushProperties.STREAM_CODEC
+    );
+
+    public static final DataComponentType<List<QuadInstance>> QUAD_INSTANCES = register(
+            "quad_instances",
+            QuadInstance.CODEC.listOf(),
+            QuadInstance.STREAM_CODEC.apply(ByteBufCodecs.list())
     );
 
 

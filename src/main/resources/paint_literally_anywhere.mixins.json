@@ -8,6 +8,7 @@
   "mixins": [
     "BlockGetterMixin",
     "BlockHitResultMixin",
+    "BlockItemMixin",
     "BlockStateBaseMixin",
     "LevelChunkMixin",
     "PlayerChunkSenderMixin",

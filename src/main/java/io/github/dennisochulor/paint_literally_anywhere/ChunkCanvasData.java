@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -148,25 +149,26 @@ public record ChunkCanvasData(
         chunk.getLevel().sendBlockUpdated(packet.pos(), state, state, Block.UPDATE_ALL); // trigger chunk rebuild
     }
 
-    public static void remove(LevelChunk chunk, BlockPos pos, BlockState newState) {
+    // returns removed QuadInstances
+    public static List<QuadInstance> remove(LevelChunk chunk, BlockPos pos, BlockState newState) {
         var data = chunk.getAttached(ModAttachmentTypes.CHUNK_CANVAS_DATA);
 
-        if (data == null) return;
+        if (data == null) return List.of();
 
         var blocks = data.blocks();
         List<QuadInstance> instances = blocks.get(pos);
 
-        if (instances == null) return;
+        if (instances == null) return List.of();
 
-        Set<QuadTemplate> templates = ((BlockStateBaseExt) newState).pla$quads(chunk.getLevel(), pos);
+        Set<QuadTemplate> newTemplates = ((BlockStateBaseExt) newState).pla$quads(chunk.getLevel(), pos);
         Iterator<QuadInstance> iterator = instances.listIterator();
-        Set<QuadTemplate> removed = new HashSet<>();
+        List<QuadInstance> removed = new ArrayList<>();
 
         while (iterator.hasNext()) {
-            QuadTemplate instanceTemplate = iterator.next().template();
+            QuadInstance instance = iterator.next();
 
-            if (!templates.contains(instanceTemplate)) {
-                removed.add(instanceTemplate);
+            if (!newTemplates.contains(instance.template())) {
+                removed.add(instance);
                 iterator.remove();
             }
         }
@@ -186,6 +188,8 @@ public record ChunkCanvasData(
                 chunk.markUnsaved(); // ensure attachment saves properly since we might not have called removeAttached()
             }
         }
+
+        return removed;
     }
 
     public static void validateOnChunkLoad(LevelChunk chunk) {
@@ -217,6 +221,20 @@ public record ChunkCanvasData(
 
         // Since this is called on server chunk load, supposedly no clients have been sent the chunk yet.
         // So no manual syncing of anything is needed, let initial sync handle it.
+    }
+
+    public static List<QuadInstance> getQuadInstances(Level level, BlockPos pos) {
+        return getQuadInstances(level.getChunkAt(pos), pos);
+    }
+
+    public static List<QuadInstance> getQuadInstances(LevelChunk chunk, BlockPos pos) {
+        if (chunk.getAttached(ModAttachmentTypes.CHUNK_CANVAS_DATA) instanceof ChunkCanvasData data) {
+            if (data.blocks().get(pos) instanceof List<QuadInstance> instances) {
+                return instances;
+            }
+        }
+
+        return List.of();
     }
 
     public static @Nullable QuadInstance getQuadInstance(LevelChunk chunk, BlockPos pos, QuadTemplate template) {
