@@ -1,10 +1,10 @@
 package io.github.dennisochulor.paint_literally_anywhere.client.color_picker;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 import java.awt.Color;
@@ -22,12 +22,12 @@ class ColorPreviewWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         int x = getX();
         int y = getY();
 
         // The transparent texture for the background
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, AlphaSliderWidget.TRANSPARENT_TEXTURE, x, y, width, height);
+        graphics.blitSprite(GuiPipeline.TEXTURED, AlphaSliderWidget.TRANSPARENT_TEXTURE, x, y, width, height);
 
         // argb color
         graphics.fill(x, y, x + width, y + height, argb);

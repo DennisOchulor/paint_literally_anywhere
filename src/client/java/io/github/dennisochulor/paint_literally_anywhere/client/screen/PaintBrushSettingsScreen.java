@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
@@ -20,7 +21,6 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -158,8 +158,8 @@ public class PaintBrushSettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         int x = eyedropperButton.getX();
         int y = eyedropperButton.getY();
@@ -167,8 +167,8 @@ public class PaintBrushSettingsScreen extends Screen {
         Component requiredItemsText = Component.literal("Required Items:").withStyle(ChatFormatting.UNDERLINE);
         graphics.text(font, requiredItemsText, x, y + 40, Color.WHITE.getRGB());
 
-        if (isHovering(x, y + 40, font.width(requiredItemsText), font.lineHeight, mouseX, mouseY)) {
-            graphics.setTooltipForNextFrame(Component.literal("If previous colour used the same dye, you get it for free!"), mouseX, mouseY);
+        if (isHovering(x, y + 40, font.width(requiredItemsText), font.lineHeight, graphics.mouseX(), graphics.mouseY())) {
+            graphics.setTooltipForNextFrame(Component.literal("If previous colour used the same dye, you get it for free!"), graphics.mouseX(), graphics.mouseY());
         }
 
         for (int i = 0; i < requiredItems.length; i++) {
@@ -181,11 +181,11 @@ public class PaintBrushSettingsScreen extends Screen {
 
                 boolean hasItem = player.hasInfiniteMaterials() ||
                         player.getInventory().contains(stack -> stack.is(itemStack.getItem()) && !stack.isEmpty());
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, hasItem ? CONFIRM_SPRITE : CANCEL_SPRITE, x1 + 8, y1 + 8, 10, 10);
+                graphics.blitSprite(GuiPipeline.TEXTURED, hasItem ? CONFIRM_SPRITE : CANCEL_SPRITE, x1 + 8, y1 + 8, 10, 10);
 
-                if (isHovering(x1, y1, 16, 16, mouseX, mouseY)) {
+                if (isHovering(x1, y1, 16, 16, graphics.mouseX(), graphics.mouseY())) {
                     graphics.setTooltipForNextFrame(font, getTooltipFromItem(Minecraft.getInstance(), itemStack), itemStack.getTooltipImage(),
-                            mouseX, mouseY, itemStack.get(DataComponents.TOOLTIP_STYLE));
+                            graphics.mouseX(), graphics.mouseY(), itemStack.get(DataComponents.TOOLTIP_STYLE));
                 }
             }
         }

@@ -12,8 +12,8 @@ import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.color.item.ItemTintSources;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
-import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public class PLAModClient implements ClientModInitializer {
@@ -21,9 +21,9 @@ public class PLAModClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ModelLoadingPlugin.register(new ModModelLoadingPlugin());
-        ItemTintSources.ID_MAPPER.put(RGBColorTintSource.ID, RGBColorTintSource.MAP_CODEC);
-        RangeSelectItemModelProperties.ID_MAPPER.put(PLAMod.id("paint_opacity"), ModModelProvider.PaintOpacity.MAP_CODEC);
-        ConditionalItemModelProperties.ID_MAPPER.put(PLAMod.id("paint_brush_predicates"), PaintBrushPredicates.MAP_CODEC);
+        Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, RGBColorTintSource.ID, RGBColorTintSource.MAP_CODEC);
+        Registry.register(BuiltInClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, PLAMod.id("paint_opacity"), ModModelProvider.PaintOpacity.MAP_CODEC);
+        Registry.register(BuiltInClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, PLAMod.id("paint_brush_predicates"), PaintBrushPredicates.MAP_CODEC);
 
         ModClientNetworking.init();
         PaintBrushClientInteractions.init();

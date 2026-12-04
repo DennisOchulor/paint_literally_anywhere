@@ -10,7 +10,6 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
@@ -190,14 +189,14 @@ public record QuadInstance(
         int uncheckedStartRow = row - stepsBack;
         int uncheckedStartCol = col - stepsBack;
 
-        int startRow = Mth.clamp(uncheckedStartRow, 0, rows - 1);
-        int startCol = Mth.clamp(uncheckedStartCol, 0, cols - 1);
+        int startRow = Math.clamp(uncheckedStartRow, 0, rows - 1);
+        int startCol = Math.clamp(uncheckedStartCol, 0, cols - 1);
 
         int underflowRow = uncheckedStartRow < 0 ? Math.abs(uncheckedStartRow) : 0;
         int underflowCol = uncheckedStartCol < 0 ? Math.abs(uncheckedStartCol) : 0;
 
-        int endRow = Mth.clamp(startRow + brushSize - underflowRow - 1, 0, rows - 1);
-        int endCol = Mth.clamp(startCol + brushSize - underflowCol - 1, 0, cols - 1);
+        int endRow = Math.clamp(startRow + brushSize - underflowRow - 1, 0, rows - 1);
+        int endCol = Math.clamp(startCol + brushSize - underflowCol - 1, 0, cols - 1);
 
         int size = (endRow - startRow + 1) * (endCol - startCol + 1);
         int[] pixelsToPaint = new int[size];

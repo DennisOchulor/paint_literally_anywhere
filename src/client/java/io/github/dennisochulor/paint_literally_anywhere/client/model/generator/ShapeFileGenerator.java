@@ -8,7 +8,6 @@ import io.github.dennisochulor.paint_literally_anywhere.shape.parser.ShapeFilePa
 import io.github.dennisochulor.paint_literally_anywhere.shape.parser.ShapeFileParser;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.metadata.ModMetadata;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -16,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.block.state.BlockState;
@@ -121,7 +121,7 @@ public final class ShapeFileGenerator {
 
     // Copied from FileUtil
     private static String sanitizeName(String baseName) {
-        for(char replacer : SharedConstants.ILLEGAL_FILE_CHARACTERS) {
+        for(char replacer : FileUtil.ILLEGAL_FILE_CHARACTERS) {
             baseName = baseName.replace(replacer, '_');
         }
 

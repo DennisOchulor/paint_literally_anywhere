@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,7 +43,7 @@ public class PaintBrushItem extends Item {
         // DyeColor.VALUES.textColor is RGB with max alpha
         Map<Color, Item> map = new HashMap<>(DyeColor.VALUES.size());
         DyeColor.VALUES.forEach(dyeColor -> {
-            Color color = new Color(dyeColor.getTextureDiffuseColor());
+            Color color = new Color(CommonColors.TEXTURE_TINT_COLORS.pick(dyeColor));
             map.put(color, Items.DYE.pick(dyeColor));
         });
         COLOR_TO_DYE_MAP = Map.copyOf(map);

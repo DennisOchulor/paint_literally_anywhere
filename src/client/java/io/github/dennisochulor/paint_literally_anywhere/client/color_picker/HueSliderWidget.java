@@ -7,7 +7,6 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 import java.awt.Color;
 
@@ -34,7 +33,7 @@ class HueSliderWidget extends AbstractWidget {
     public void onClick(MouseButtonEvent event, boolean doubleClick) {
         super.onClick(event, doubleClick);
         hue = (float) ((event.x() - gradientStartX()) / totalGradientWidth());
-        hue = Mth.clamp(hue, 0 ,1);
+        hue = Math.clamp(hue, 0 ,1);
     }
 
     @Override
@@ -75,7 +74,7 @@ class HueSliderWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         int x = getX();
         int y = getY();
 

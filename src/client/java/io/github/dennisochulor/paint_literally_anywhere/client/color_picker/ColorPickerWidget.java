@@ -91,7 +91,7 @@ public class ColorPickerWidget extends AbstractContainerWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         updateColorFromWidgets();
 
         int x = getX();
@@ -114,7 +114,7 @@ public class ColorPickerWidget extends AbstractContainerWidget {
 
         root.arrangeElements();
         FrameLayout.alignInRectangle(root, x, y, width, height, 0.5F, 0.1F);
-        root.visitWidgets(widget -> widget.extractRenderState(graphics, mouseX, mouseY, a));
+        root.visitWidgets(widget -> widget.extractRenderState(graphics));
     }
 
     @Override

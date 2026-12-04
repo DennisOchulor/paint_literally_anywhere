@@ -3,11 +3,11 @@ package io.github.dennisochulor.paint_literally_anywhere.client.color_picker;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import io.github.dennisochulor.paint_literally_anywhere.PLAMod;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -54,7 +54,7 @@ class AlphaSliderWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         int x = getX();
         int y = getY();
 
@@ -65,7 +65,7 @@ class AlphaSliderWidget extends AbstractWidget {
         int transparentRgb = ARGB.transparent(rgb);
 
         // The transparent texture for the background
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TRANSPARENT_TEXTURE, gradientStartX(), gradientStartY(), gradientWidth(), gradientHeight());
+        graphics.blitSprite(GuiPipeline.DEFAULT, TRANSPARENT_TEXTURE, gradientStartX(), gradientStartY(), gradientWidth(), gradientHeight());
 
         // The alpha gradient, from top (opaque rgb) to bottom (transparent rgb)
         new GradientRectangleRenderState(graphics,

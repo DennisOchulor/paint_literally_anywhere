@@ -3,15 +3,14 @@ package io.github.dennisochulor.paint_literally_anywhere.client.color_picker;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import io.github.dennisochulor.paint_literally_anywhere.PLAMod;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 import java.awt.Color;
 
@@ -55,8 +54,8 @@ class ColorCanvasWidget extends AbstractWidget {
         saturation = (float) ((event.x() - gradientStartX()) / gradientWidth());
         light = (float) (1.0 - ((event.y() - gradientStartY()) / gradientHeight())); // since 1 is at top
 
-        saturation = Mth.clamp(saturation, 0, 1);
-        light = Mth.clamp(light, 0, 1);
+        saturation = Math.clamp(saturation, 0, 1);
+        light = Math.clamp(light, 0, 1);
     }
 
     // Accounting for the outline
@@ -84,7 +83,7 @@ class ColorCanvasWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         int x = getX();
         int y = getY();
 
@@ -103,7 +102,7 @@ class ColorCanvasWidget extends AbstractWidget {
         ).submit();
 
         // Target for currently selected sat/light
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TARGET,
+        graphics.blitSprite(GuiPipeline.TEXTURED, TARGET,
                 (int) (gradientStartX() + (saturation * gradientWidth())) - 3,
                 (int) (gradientStartY() + (gradientHeight() - (light * gradientHeight()))) - 3,
                 6, 6);

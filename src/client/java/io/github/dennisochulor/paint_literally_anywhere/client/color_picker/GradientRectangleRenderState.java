@@ -1,11 +1,10 @@
 package io.github.dennisochulor.paint_literally_anywhere.client.color_picker;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
@@ -14,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 // vanilla's ColoredRectangleRenderState only goes vertical, we need to be able to specify a color for each corner
 public record GradientRectangleRenderState(
         GuiGraphicsExtractor graphics,
-        RenderPipeline pipeline,
+        GuiPipeline pipeline,
         TextureSetup textureSetup,
         Matrix3x2fc pose,
         @Nullable ScreenRectangle scissorArea,
@@ -24,7 +23,7 @@ public record GradientRectangleRenderState(
     GradientRectangleRenderState(GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1,
                                  int x0y0col, int x1y0col, int x1y1col, int x0y1col)
     {
-        this(graphics, RenderPipelines.GUI, TextureSetup.noTexture(), new Matrix3x2f(graphics.pose()), graphics.scissorStack.peek(),
+        this(graphics, GuiPipeline.DEFAULT, TextureSetup.noTexture(), new Matrix3x2f(graphics.pose()), graphics.scissorStack.peek(),
                 x0, y0, x1, y1, x0y0col, x1y0col, x1y1col, x0y1col);
     }
 
@@ -41,7 +40,7 @@ public record GradientRectangleRenderState(
     }
 
     @Override
-    public RenderPipeline pipeline() {
+    public GuiPipeline pipeline() {
         return pipeline;
     }
 
