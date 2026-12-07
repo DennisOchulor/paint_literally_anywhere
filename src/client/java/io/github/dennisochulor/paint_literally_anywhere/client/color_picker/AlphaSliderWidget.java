@@ -65,7 +65,7 @@ class AlphaSliderWidget extends AbstractWidget {
         int transparentRgb = ARGB.transparent(rgb);
 
         // The transparent texture for the background
-        graphics.blitSprite(GuiPipeline.DEFAULT, TRANSPARENT_TEXTURE, gradientStartX(), gradientStartY(), gradientWidth(), gradientHeight());
+        graphics.blitSprite(GuiPipeline.TEXTURED, TRANSPARENT_TEXTURE, gradientStartX(), gradientStartY(), gradientWidth(), gradientHeight());
 
         // The alpha gradient, from top (opaque rgb) to bottom (transparent rgb)
         new GradientRectangleRenderState(graphics,
