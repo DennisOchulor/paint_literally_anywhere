@@ -126,7 +126,7 @@ public class ModModelProvider extends FabricModelProvider {
                                 paintBrushStalk
                         ),
                         ItemModelUtils.conditional(
-                               PaintBrushPredicates.hasColor(),
+                                PaintBrushPredicates.hasColor(),
                                 ItemModelUtils.rangeSelect(new PaintOpacity(), paints),
                                 new EmptyModel.Unbaked()
                         )
