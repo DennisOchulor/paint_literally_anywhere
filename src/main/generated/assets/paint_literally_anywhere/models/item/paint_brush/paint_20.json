@@ -1,6 +1,7 @@
 {
   "parent": "paint_literally_anywhere:item/paint_brush_template",
   "textures": {
-    "layer0": "paint_literally_anywhere:item/paint_brush/paint_20"
+    "layer0": "paint_literally_anywhere:item/paint_brush/empty",
+    "layer1": "paint_literally_anywhere:item/paint_brush/paint_20"
   }
 }

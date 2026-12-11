@@ -3,12 +3,15 @@
     "type": "minecraft:composite",
     "models": [
       {
+        "type": "minecraft:model",
+        "model": "paint_literally_anywhere:item/paint_brush/stalk"
+      },
+      {
         "type": "minecraft:condition",
         "hasActualColor": false,
         "hasEmissive": true,
         "on_false": {
-          "type": "minecraft:model",
-          "model": "paint_literally_anywhere:item/paint_brush/stalk"
+          "type": "minecraft:empty"
         },
         "on_true": {
           "type": "minecraft:range_dispatch",
@@ -16,7 +19,7 @@
             {
               "model": {
                 "type": "minecraft:model",
-                "model": "paint_literally_anywhere:item/paint_brush/stalk_emissive_10",
+                "model": "paint_literally_anywhere:item/paint_brush/emissive_10",
                 "tints": [
                   {
                     "type": "paint_literally_anywhere:tint/rgb_color",
@@ -29,7 +32,7 @@
             {
               "model": {
                 "type": "minecraft:model",
-                "model": "paint_literally_anywhere:item/paint_brush/stalk_emissive_20",
+                "model": "paint_literally_anywhere:item/paint_brush/emissive_20",
                 "tints": [
                   {
                     "type": "paint_literally_anywhere:tint/rgb_color",
@@ -42,7 +45,7 @@
             {
               "model": {
                 "type": "minecraft:model",
-                "model": "paint_literally_anywhere:item/paint_brush/stalk_emissive_30",
+                "model": "paint_literally_anywhere:item/paint_brush/emissive_30",
                 "tints": [
                   {
                     "type": "paint_literally_anywhere:tint/rgb_color",
@@ -55,7 +58,7 @@
             {
               "model": {
                 "type": "minecraft:model",
-                "model": "paint_literally_anywhere:item/paint_brush/stalk_emissive_40",
+                "model": "paint_literally_anywhere:item/paint_brush/emissive_40",
                 "tints": [
                   {
                     "type": "paint_literally_anywhere:tint/rgb_color",
@@ -68,7 +71,7 @@
             {
               "model": {
                 "type": "minecraft:model",
-                "model": "paint_literally_anywhere:item/paint_brush/stalk_emissive_50",
+                "model": "paint_literally_anywhere:item/paint_brush/emissive_50",
                 "tints": [
                   {
                     "type": "paint_literally_anywhere:tint/rgb_color",
@@ -81,7 +84,7 @@
             {
               "model": {
                 "type": "minecraft:model",
-                "model": "paint_literally_anywhere:item/paint_brush/stalk_emissive_60",
+                "model": "paint_literally_anywhere:item/paint_brush/emissive_60",
                 "tints": [
                   {
                     "type": "paint_literally_anywhere:tint/rgb_color",
@@ -94,7 +97,7 @@
             {
               "model": {
                 "type": "minecraft:model",
-                "model": "paint_literally_anywhere:item/paint_brush/stalk_emissive_70",
+                "model": "paint_literally_anywhere:item/paint_brush/emissive_70",
                 "tints": [
                   {
                     "type": "paint_literally_anywhere:tint/rgb_color",
@@ -107,7 +110,7 @@
             {
               "model": {
                 "type": "minecraft:model",
-                "model": "paint_literally_anywhere:item/paint_brush/stalk_emissive_80",
+                "model": "paint_literally_anywhere:item/paint_brush/emissive_80",
                 "tints": [
                   {
                     "type": "paint_literally_anywhere:tint/rgb_color",
@@ -120,7 +123,7 @@
             {
               "model": {
                 "type": "minecraft:model",
-                "model": "paint_literally_anywhere:item/paint_brush/stalk_emissive_90",
+                "model": "paint_literally_anywhere:item/paint_brush/emissive_90",
                 "tints": [
                   {
                     "type": "paint_literally_anywhere:tint/rgb_color",
@@ -133,7 +136,7 @@
             {
               "model": {
                 "type": "minecraft:model",
-                "model": "paint_literally_anywhere:item/paint_brush/stalk_emissive_100",
+                "model": "paint_literally_anywhere:item/paint_brush/emissive_100",
                 "tints": [
                   {
                     "type": "paint_literally_anywhere:tint/rgb_color",
@@ -164,6 +167,10 @@
                 "model": "paint_literally_anywhere:item/paint_brush/paint_10",
                 "tints": [
                   {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  },
+                  {
                     "type": "paint_literally_anywhere:tint/rgb_color",
                     "defaultColor": 0
                   }
@@ -176,6 +183,10 @@
                 "type": "minecraft:model",
                 "model": "paint_literally_anywhere:item/paint_brush/paint_20",
                 "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  },
                   {
                     "type": "paint_literally_anywhere:tint/rgb_color",
                     "defaultColor": 0
@@ -190,6 +201,10 @@
                 "model": "paint_literally_anywhere:item/paint_brush/paint_30",
                 "tints": [
                   {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  },
+                  {
                     "type": "paint_literally_anywhere:tint/rgb_color",
                     "defaultColor": 0
                   }
@@ -202,6 +217,10 @@
                 "type": "minecraft:model",
                 "model": "paint_literally_anywhere:item/paint_brush/paint_40",
                 "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  },
                   {
                     "type": "paint_literally_anywhere:tint/rgb_color",
                     "defaultColor": 0
@@ -216,6 +235,10 @@
                 "model": "paint_literally_anywhere:item/paint_brush/paint_50",
                 "tints": [
                   {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  },
+                  {
                     "type": "paint_literally_anywhere:tint/rgb_color",
                     "defaultColor": 0
                   }
@@ -228,6 +251,10 @@
                 "type": "minecraft:model",
                 "model": "paint_literally_anywhere:item/paint_brush/paint_60",
                 "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  },
                   {
                     "type": "paint_literally_anywhere:tint/rgb_color",
                     "defaultColor": 0
@@ -242,6 +269,10 @@
                 "model": "paint_literally_anywhere:item/paint_brush/paint_70",
                 "tints": [
                   {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  },
+                  {
                     "type": "paint_literally_anywhere:tint/rgb_color",
                     "defaultColor": 0
                   }
@@ -254,6 +285,10 @@
                 "type": "minecraft:model",
                 "model": "paint_literally_anywhere:item/paint_brush/paint_80",
                 "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  },
                   {
                     "type": "paint_literally_anywhere:tint/rgb_color",
                     "defaultColor": 0
@@ -268,6 +303,10 @@
                 "model": "paint_literally_anywhere:item/paint_brush/paint_90",
                 "tints": [
                   {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  },
+                  {
                     "type": "paint_literally_anywhere:tint/rgb_color",
                     "defaultColor": 0
                   }
@@ -280,6 +319,10 @@
                 "type": "minecraft:model",
                 "model": "paint_literally_anywhere:item/paint_brush/paint_100",
                 "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  },
                   {
                     "type": "paint_literally_anywhere:tint/rgb_color",
                     "defaultColor": 0
