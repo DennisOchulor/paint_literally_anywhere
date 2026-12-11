@@ -7,6 +7,7 @@ import io.github.dennisochulor.paint_literally_anywhere.item.ModItems;
 import io.github.dennisochulor.paint_literally_anywhere.item.PaintBrushProperties;
 import net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.minecraft.client.color.item.Constant;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.model.*;
@@ -20,6 +21,7 @@ import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -49,7 +51,7 @@ public class ModModelProvider extends FabricModelProvider {
                 return ARGB.alphaFloat(properties.argb()) * 100.0F; // 0-100%
             }
             else {
-                return 100; // default max opacity
+                return 100; // default max opacity, so that emissive with no color works properly
             }
         }
 
@@ -79,21 +81,40 @@ public class ModModelProvider extends FabricModelProvider {
             emissives.add(
                     new RangeSelectItemModel.Entry(opacity - 10, // -10 cause "Will select last entry with threshold less or equal to property value"
                             ItemModelUtils.tintedModel(
-                                    paintBrushTemplateDualLayer.create(
-                                            ModelLocationUtils.getModelLocation(ModItems.PAINT_BRUSH, "/stalk_emissive_" + opacity),
-                                            TextureMapping.layered(
-                                                    TextureMapping.getItemTexture(ModItems.PAINT_BRUSH, "/emissive_" + opacity),
-                                                    TextureMapping.getItemTexture(ModItems.PAINT_BRUSH, "/stalk")
-                                            ),
-                                            itemModelGenerators.modelOutput
+                                    itemModelGenerators.createFlatItemModel(
+                                            ModItems.PAINT_BRUSH,
+                                            "/emissive_" + opacity,
+                                            paintBrushTemplateSingleLayer
                                     ),
-                                    new RGBColorTintSource(-2172773) // match yellow color of the brush itself
+                                    // tint match yellow color of the brush itself if no paint
+                                    new RGBColorTintSource(-2172773)
                             )
                     )
             );
         }
 
-        ItemModel.Unbaked paintBrushStalk = ItemModelUtils.plainModel(
+        List<RangeSelectItemModel.Entry> paints = new ArrayList<>();
+        for (int opacity = 10; opacity <= 100; opacity += 10) {
+            paints.add(
+                    new RangeSelectItemModel.Entry(opacity - 10, // -10 cause "Will select last entry with threshold less or equal to property value"
+                            ItemModelUtils.tintedModel(
+                                    paintBrushTemplateDualLayer.create(
+                                            // paint must be layer1 to override layer0 stalk, so pad layer0 with empty
+                                            ModelLocationUtils.getModelLocation(ModItems.PAINT_BRUSH, "/paint_" + opacity),
+                                            TextureMapping.layered(
+                                                    TextureMapping.getItemTexture(ModItems.PAINT_BRUSH, "/empty"),
+                                                    TextureMapping.getItemTexture(ModItems.PAINT_BRUSH, "/paint_" + opacity)
+                                            ),
+                                            itemModelGenerators.modelOutput
+                                    ),
+                                    // no tint for empty, tint for paint
+                                    new Constant(Color.WHITE.getRGB()), new RGBColorTintSource(0)
+                            )
+                    )
+            );
+        }
+
+        ItemModel.Unbaked stalk = ItemModelUtils.plainModel(
                 itemModelGenerators.createFlatItemModel(
                         ModItems.PAINT_BRUSH,
                         "/stalk",
@@ -101,29 +122,16 @@ public class ModModelProvider extends FabricModelProvider {
                 )
         );
 
-        List<RangeSelectItemModel.Entry> paints = new ArrayList<>();
-        for (int opacity = 10; opacity <= 100; opacity += 10) {
-            paints.add(
-                    new RangeSelectItemModel.Entry(opacity - 10, // -10 cause "Will select last entry with threshold less or equal to property value"
-                            ItemModelUtils.tintedModel(
-                                    itemModelGenerators.createFlatItemModel(
-                                            ModItems.PAINT_BRUSH,
-                                            "/paint_" + opacity,
-                                            paintBrushTemplateSingleLayer
-                                    ),
-                                    new RGBColorTintSource(0)
-                            )
-                    )
-            );
-        }
-
+        // Unfortunately, order matters for composite
+        // later specified models will render on top
         itemModelGenerators.itemModelOutput.accept(
                 ModItems.PAINT_BRUSH,
                 ItemModelUtils.composite(
+                        stalk,
                         ItemModelUtils.conditional(
                                 PaintBrushPredicates.isEmissive(),
                                 ItemModelUtils.rangeSelect(new PaintOpacity(), emissives),
-                                paintBrushStalk
+                                new EmptyModel.Unbaked()
                         ),
                         ItemModelUtils.conditional(
                                 PaintBrushPredicates.hasColor(),
