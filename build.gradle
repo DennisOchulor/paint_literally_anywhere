@@ -25,6 +25,12 @@ loom {
 	}
 
 	log4jConfigs.from "log4j-dev.xml"
+
+	runs.configureEach {
+		if (project.enhanced_class_redefinition.toBoolean()) {
+			jvmArguments.add("-XX:+AllowEnhancedClassRedefinition")
+		}
+	}
 }
 
 fabricApi {
