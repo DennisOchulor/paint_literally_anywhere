@@ -14,6 +14,9 @@ public final class ModNetworking {
         PayloadTypeRegistry.clientboundPlay().register(ClientboundChunkCanvasDataAddPacket.TYPE, ClientboundChunkCanvasDataAddPacket.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().registerLarge(ClientboundChunkCanvasDataInitialSyncPacket.TYPE, ClientboundChunkCanvasDataInitialSyncPacket.STREAM_CODEC, 25 * 1024 * 1024);
 
+        PayloadTypeRegistry.clientboundPlay().registerLarge(ClientboundEntityCanvasDataInitialSyncPacket.TYPE, ClientboundEntityCanvasDataInitialSyncPacket.STREAM_CODEC, 5 * 1024 * 1024);
+        PayloadTypeRegistry.clientboundPlay().register(ClientboundEntityCanvasDataUpdatePacket.TYPE, ClientboundEntityCanvasDataUpdatePacket.STREAM_CODEC);
+
         ServerPlayNetworking.registerGlobalReceiver(ServerboundPaintbrushUpdatePacket.TYPE, (payload, context) -> {
             PaintBrushItem.handlePaintbrushUpdatePacket(payload, context.player());
         });

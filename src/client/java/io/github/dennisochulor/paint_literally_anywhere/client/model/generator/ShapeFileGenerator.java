@@ -1,7 +1,11 @@
 package io.github.dennisochulor.paint_literally_anywhere.client.model.generator;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.dennisochulor.paint_literally_anywhere.PLAMod;
 import io.github.dennisochulor.paint_literally_anywhere.client.mixin.BlockStateModelSetAccessor;
+import io.github.dennisochulor.paint_literally_anywhere.client.mixin.entity.EntityModelSetAccessor;
+import io.github.dennisochulor.paint_literally_anywhere.entity.EntityProperties;
+import io.github.dennisochulor.paint_literally_anywhere.entity.EntityState;
 import io.github.dennisochulor.paint_literally_anywhere.shape.QuadTemplate;
 import io.github.dennisochulor.paint_literally_anywhere.shape.parser.ShapeFile;
 import io.github.dennisochulor.paint_literally_anywhere.shape.parser.ShapeFileParseResult;
@@ -9,22 +13,30 @@ import io.github.dennisochulor.paint_literally_anywhere.shape.parser.ShapeFilePa
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.metadata.ModMetadata;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FileUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public final class ShapeFileGenerator {
@@ -32,7 +44,6 @@ public final class ShapeFileGenerator {
 
     public static ShapeFileParseResult generate(Minecraft minecraft, ShapeFileParseResult currentResult) {
         Map<String, ModMetadata> namespacesToGenerate = currentResult.missingNamespaces(true);
-        Map<BlockState, BlockStateModel> stateToModel = ((BlockStateModelSetAccessor) minecraft.getModelManager().getBlockStateModelSet()).pla$modelByState();
 
         if (namespacesToGenerate.isEmpty()) {
             return currentResult;
@@ -44,27 +55,8 @@ public final class ShapeFileGenerator {
             builders.put(namespace, new ShapeFile.Builder(namespace, metadata.getVersion().getFriendlyString()));
         });
 
-        FakeQuadEmitter quadEmitter = new FakeQuadEmitter();
-        RandomSource random = RandomSource.createThreadLocalInstance();
-
-        for (var entry : stateToModel.entrySet()) {
-            BlockState state = entry.getKey();
-            BlockStateModel model = entry.getValue();
-            String namespace = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace();
-
-            if (!namespacesToGenerate.containsKey(namespace)) continue;
-            // needed because of vanilla's hacks in BlockStateDefinitions for item frames, thanks Mojank
-            if (state.isAir()) continue;
-
-            model.emitQuads(quadEmitter, BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, random, _ -> false);
-            List<QuadTemplate> templates = quadEmitter.getAndClearTemplates();
-
-            // some blocks like chests/banners emit no block quads by default because they render almost entirely via BER
-            // so just let these blocks fallback to the VoxelShape at runtime
-            if (!templates.isEmpty()) {
-                builders.get(namespace).add(state, templates);
-            }
-        }
+        generateBlocks(minecraft, namespacesToGenerate, builders);
+        generateEntities(minecraft, namespacesToGenerate, builders);
 
         Map<String, ShapeFile> shapeFiles = builders.entrySet().stream()
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, e -> e.getValue().build()));
@@ -88,6 +80,65 @@ public final class ShapeFileGenerator {
 
         PLAMod.LOGGER.info("Took {} ms to generate {} shape files: {}", Util.getMillis() - startTime, writtenFiles.size(), writtenFiles);
         return newResult;
+    }
+
+    private static void generateBlocks(Minecraft minecraft, Map<String, ModMetadata> namespacesToGenerate, Map<String, ShapeFile.Builder> builders) {
+        Map<BlockState, BlockStateModel> stateToModel = ((BlockStateModelSetAccessor) minecraft.getModelManager().getBlockStateModelSet()).pla$modelByState();
+        FakeQuadEmitter quadEmitter = new FakeQuadEmitter();
+        RandomSource random = RandomSource.createThreadLocalInstance();
+
+        for (var entry : stateToModel.entrySet()) {
+            BlockState state = entry.getKey();
+            BlockStateModel model = entry.getValue();
+            String namespace = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace();
+
+            if (!namespacesToGenerate.containsKey(namespace)) continue;
+            // needed because of vanilla's hacks in BlockStateDefinitions for item frames, thanks Mojank
+            if (state.isAir()) continue;
+
+            model.emitQuads(quadEmitter, BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, random, _ -> false);
+            List<QuadTemplate> templates = quadEmitter.getAndClearTemplates();
+
+            // some blocks like chests/banners emit no block quads by default because they render almost entirely via BER
+            // so just let these blocks fallback to the VoxelShape at runtime
+            if (!templates.isEmpty()) {
+                builders.get(namespace).add(state, templates);
+            }
+        }
+    }
+
+    private static void generateEntities(Minecraft minecraft, Map<String, ModMetadata> namespacesToGenerate, Map<String, ShapeFile.Builder> builders) {
+        Map<ModelLayerLocation, LayerDefinition> entityModels = ((EntityModelSetAccessor) minecraft.getModelManager().entityModels().get()).pla$roots();
+
+        for (var entry : entityModels.entrySet()) {
+            ModelLayerLocation location = entry.getKey();
+            LayerDefinition layerDefinition = entry.getValue();
+            Identifier id = location.model();
+
+            if (!namespacesToGenerate.containsKey(id.getNamespace())) continue;
+
+            EntityState state = EntityProperties.fromModel(id);
+            if (state != null) {
+                List<QuadTemplate> templates = new ArrayList<>();
+                Function<ModelPart.Vertex, Vector3fc> converter = v -> new Vector3f(v.worldX(), v.worldY(), v.worldZ());
+
+                layerDefinition.bakeRoot().visit(new PoseStack(), ((_, _, _, cube) -> {
+                    for (ModelPart.Polygon polygon : cube.polygons) {
+                        templates.add(QuadTemplate.create(
+                                converter.apply(polygon.vertices()[0]),
+                                converter.apply(polygon.vertices()[1]),
+                                converter.apply(polygon.vertices()[2]),
+                                converter.apply(polygon.vertices()[3]),
+                                Arrays.stream(Direction.values()).filter(d -> d.getUnitVec3f().equals(polygon.normal())).findFirst().orElseThrow()
+                        ));
+                    }
+                }));
+
+                if (!templates.isEmpty()) {
+                    builders.get(id.getNamespace()).add(state, templates);
+                }
+            }
+        }
     }
 
     private static List<String> writeShapeFiles(Collection<ShapeFile> shapeFiles, Path shapesFolder) {

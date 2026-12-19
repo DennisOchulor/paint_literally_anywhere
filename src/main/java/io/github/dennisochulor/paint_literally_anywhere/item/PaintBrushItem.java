@@ -3,6 +3,7 @@ package io.github.dennisochulor.paint_literally_anywhere.item;
 import com.mojang.datafixers.util.Pair;
 import io.github.dennisochulor.paint_literally_anywhere.ChunkCanvasData;
 import io.github.dennisochulor.paint_literally_anywhere.PLAMod;
+import io.github.dennisochulor.paint_literally_anywhere.entity.EntityCanvasData;
 import io.github.dennisochulor.paint_literally_anywhere.network.ServerboundPaintPacket;
 import io.github.dennisochulor.paint_literally_anywhere.network.ServerboundPaintbrushUpdatePacket;
 import io.github.dennisochulor.paint_literally_anywhere.shape.BlockStateBaseExt;
@@ -16,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.CommonColors;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -100,7 +102,16 @@ public class PaintBrushItem extends Item {
 
         Vector3fc localHitPos = QuadTemplate.localize(packet.hitPos(), pos);
         int remainingDurability = itemStack.getMaxDamage() - itemStack.getDamageValue();
-        PaintResult result = ChunkCanvasData.paintServer(level.getChunkAt(pos), packet.template(), pos, localHitPos, properties, remainingDurability, !player.isCreative());
+
+        PaintResult result;
+        if (packet.entityId() == ServerboundPaintPacket.NO_ENTITY_ID) {
+            result = ChunkCanvasData.paintServer(level.getChunkAt(pos), packet.template(), pos, localHitPos, properties, remainingDurability, !player.isCreative());
+        }
+        else {
+            Entity entity = level.getEntity(packet.entityId());
+            if (entity == null) return;
+            result = EntityCanvasData.paintServer(entity, packet.template(), localHitPos, properties, remainingDurability, !player.isCreative());
+        }
 
         if (properties.tool().consumesDurability && result.pixelsPainted().length > 0) {
             itemStack.hurtAndBreak(result.pixelsPainted().length, player, InteractionHand.MAIN_HAND);

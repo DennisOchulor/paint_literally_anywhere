@@ -2,11 +2,12 @@ package io.github.dennisochulor.paint_literally_anywhere.client;
 
 import io.github.dennisochulor.paint_literally_anywhere.ChunkCanvasData;
 import io.github.dennisochulor.paint_literally_anywhere.client.screen.PaintBrushSettingsScreen;
+import io.github.dennisochulor.paint_literally_anywhere.entity.EntityCanvasData;
 import io.github.dennisochulor.paint_literally_anywhere.item.ModComponents;
 import io.github.dennisochulor.paint_literally_anywhere.item.ModItemIds;
 import io.github.dennisochulor.paint_literally_anywhere.item.PaintBrushProperties;
 import io.github.dennisochulor.paint_literally_anywhere.network.ServerboundPaintPacket;
-import io.github.dennisochulor.paint_literally_anywhere.shape.BlockHitResultExt;
+import io.github.dennisochulor.paint_literally_anywhere.shape.HitResultExt;
 import io.github.dennisochulor.paint_literally_anywhere.shape.QuadInstance;
 import io.github.dennisochulor.paint_literally_anywhere.shape.QuadTemplate;
 import io.github.dennisochulor.paint_literally_anywhere.shape.ShapeUtil;
@@ -24,6 +25,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
@@ -54,10 +57,15 @@ public final class PaintBrushClientInteractions {
                 return true;
             }
 
-            BlockHitResult blockHitResult = clipQuad(player);
-            if (blockHitResult != null && ((BlockHitResultExt) blockHitResult).pla$clippedQuad() != null) {
+            HitResult hitResult = clipQuad(player);
+            if (((HitResultExt) hitResult).pla$clippedQuad() != null) {
                 // clipped a quad, now tell the server with a custom packet
-                ClientPlayNetworking.send(new ServerboundPaintPacket(blockHitResult));
+                if (hitResult instanceof BlockHitResult blockHitResult) {
+                    ClientPlayNetworking.send(new ServerboundPaintPacket(blockHitResult));
+                }
+                else if (hitResult instanceof EntityHitResult entityHitResult) {
+                    ClientPlayNetworking.send(new ServerboundPaintPacket(entityHitResult));
+                }
             }
 
             return true;
@@ -128,41 +136,48 @@ public final class PaintBrushClientInteractions {
             return false;
         }
 
-        if (clipQuad(player) instanceof BlockHitResult blockHitResult) {
-            QuadTemplate template = ((BlockHitResultExt) blockHitResult).pla$clippedQuad();
-            BlockPos pos = blockHitResult.getBlockPos();
-
-            if (template != null) {
-                QuadInstance instance = ChunkCanvasData.getQuadInstance(player.level().getChunkAt(pos), pos, template);
-                int argb;
-                boolean emissive;
-
-                if (instance != null) {
-                    QuadInstance.RowCol rowCol = instance.getRowCol(QuadTemplate.localize(blockHitResult.getLocation(), pos));
-                    int index = instance.index(rowCol);
-                    argb = instance.pixels().getARGB(index);
-                    emissive = instance.pixels().isEmissive(index);
-                }
-                else {
-                    argb = PaintBrushProperties.EMPTY_COLOR;
-                    emissive = false;
-                }
-
-                eyedropperState.screen().setColorFromEyedropper(argb, emissive);
-                eyedropperState = null;
+        HitResult hitResult = clipQuad(player);
+        QuadTemplate template = ((HitResultExt) hitResult).pla$clippedQuad();
+        if (template != null) {
+            QuadInstance instance;
+            BlockPos pos;
+            if (hitResult instanceof BlockHitResult blockHitResult) {
+                pos = blockHitResult.getBlockPos();
+                instance = ChunkCanvasData.getQuadInstance(player.level().getChunkAt(pos), pos, template);
             }
+            else if (hitResult instanceof EntityHitResult entityHitResult) {
+                pos = BlockPos.containing(entityHitResult.getLocation());
+                instance = EntityCanvasData.getQuadInstance(entityHitResult.getEntity(), template);
+            }
+            else {
+                throw new IllegalStateException();
+            }
+
+
+            int argb;
+            boolean emissive;
+
+            if (instance != null) {
+                QuadInstance.RowCol rowCol = instance.getRowCol(QuadTemplate.localize(hitResult.getLocation(), pos));
+                int index = instance.index(rowCol);
+                argb = instance.pixels().getARGB(index);
+                emissive = instance.pixels().isEmissive(index);
+            }
+            else {
+                argb = PaintBrushProperties.EMPTY_COLOR;
+                emissive = false;
+            }
+
+            eyedropperState.screen().setColorFromEyedropper(argb, emissive);
+            eyedropperState = null;
         }
 
         return true;
     }
 
-    private static @Nullable BlockHitResult clipQuad(LocalPlayer player) {
+    private static HitResult clipQuad(LocalPlayer player) {
         return ScopedValue.where(ShapeUtil.USE_ACCURATE_SHAPE, player).call(() -> {
-            if (player.raycastHitResult(1.0F, Objects.requireNonNull(Minecraft.getInstance().getCameraEntity())) instanceof BlockHitResult blockHitResult) {
-                return blockHitResult;
-            }
-
-            return null;
+            return player.raycastHitResult(1.0F, Objects.requireNonNull(Minecraft.getInstance().getCameraEntity()));
         });
     }
 }

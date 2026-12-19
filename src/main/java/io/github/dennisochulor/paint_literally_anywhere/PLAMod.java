@@ -5,6 +5,7 @@ import io.github.dennisochulor.paint_literally_anywhere.block.ModBlockEntities;
 import io.github.dennisochulor.paint_literally_anywhere.block.ModBlocks;
 import io.github.dennisochulor.paint_literally_anywhere.item.ModComponents;
 import io.github.dennisochulor.paint_literally_anywhere.item.ModItems;
+import io.github.dennisochulor.paint_literally_anywhere.network.ClientboundEntityCanvasDataInitialSyncPacket;
 import io.github.dennisochulor.paint_literally_anywhere.network.ModNetworking;
 import io.github.dennisochulor.paint_literally_anywhere.shape.ShapeUtil;
 import io.github.dennisochulor.paint_literally_anywhere.shape.parser.ShapeFileParseResult;
@@ -13,6 +14,8 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.item.v1.ItemComponentTooltipProviderRegistry;
+import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.datafix.fixes.References;
@@ -48,6 +51,11 @@ public class PLAMod implements ModInitializer {
         ServerChunkEvents.CHUNK_LOAD.register((_, chunk, generated) -> {
             if (!generated) ChunkCanvasData.validateOnChunkLoad(chunk);
         });
+
+        EntityTrackingEvents.START_TRACKING.register(((trackedEntity, player) -> {
+            var data = trackedEntity.getAttached(ModAttachmentTypes.ENTITY_CANVAS_DATA);
+            if (data != null) ServerPlayNetworking.send(player, new ClientboundEntityCanvasDataInitialSyncPacket(trackedEntity.getId(), data));
+        }));
 
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             ShapeFileParseResult result;

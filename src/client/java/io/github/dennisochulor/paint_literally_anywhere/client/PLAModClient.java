@@ -5,17 +5,21 @@ import io.github.dennisochulor.paint_literally_anywhere.client.datagen.ModModelP
 import io.github.dennisochulor.paint_literally_anywhere.client.datagen.PaintBrushPredicates;
 import io.github.dennisochulor.paint_literally_anywhere.client.debug.QuadsDebugRenderer;
 import io.github.dennisochulor.paint_literally_anywhere.client.model.ModModelLoadingPlugin;
+import io.github.dennisochulor.paint_literally_anywhere.entity.EntityCanvasData;
 import io.github.dennisochulor.paint_literally_anywhere.shape.BlockStateBaseExt;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.debug.v1.renderer.DebugRendererRegistry;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public class PLAModClient implements ClientModInitializer {
+    public static final RenderStateDataKey<EntityCanvasData> ENTITY_RENDER_DATA_KEY = RenderStateDataKey.create(() -> "pla:entity_render_data_key");
+    public static final ScopedValue<EntityCanvasData> ENTITY_CANVAS_DATA_SCOPED_VALUE = ScopedValue.newInstance();
 
     @Override
     public void onInitializeClient() {

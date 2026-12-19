@@ -1,5 +1,6 @@
 package io.github.dennisochulor.paint_literally_anywhere;
 
+import io.github.dennisochulor.paint_literally_anywhere.entity.EntityCanvasData;
 import io.github.dennisochulor.paint_literally_anywhere.shape.QuadInstance;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -18,6 +19,12 @@ public final class ModAttachmentTypes {
             AttachmentRegistry.create(PLAMod.id("chunk_canvas_data"),
                      builder ->
                              builder.persistent(ChunkCanvasData.CODEC)
+            );
+
+    public static final AttachmentType<EntityCanvasData> ENTITY_CANVAS_DATA =
+            AttachmentRegistry.create(PLAMod.id("entity_canvas_data"),
+                    builder ->
+                            builder.persistent(EntityCanvasData.CODEC)
             );
 
     public static final AttachmentType<List<QuadInstance>> QUAD_INSTANCES =

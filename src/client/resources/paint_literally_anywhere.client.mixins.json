@@ -13,6 +13,10 @@
   "mixins": [
     "BlockStateModelSetAccessor",
     "ItemModelGeneratorMixin",
-    "ModelManagerMixin"
+    "ModelManagerMixin",
+    "entity.EntityModelSetAccessor",
+    "entity.EntityRendererMixin",
+    "entity.ModelFeatureRendererMixin",
+    "entity.ModelPart$CubeMixin"
   ]
 }

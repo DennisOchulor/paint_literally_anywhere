@@ -1,6 +1,7 @@
 package io.github.dennisochulor.paint_literally_anywhere.shape;
 
 import io.github.dennisochulor.paint_literally_anywhere.ModAttachmentTypes;
+import io.github.dennisochulor.paint_literally_anywhere.entity.EntityProperties;
 import io.github.dennisochulor.paint_literally_anywhere.shape.parser.ShapeFileParseResult;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,6 +33,11 @@ public final class ShapeUtil {
         }
 
         return voxelShapeToQuadTemplates(shape);
+    }
+
+    public static Set<QuadTemplate> getQuadTemplates(Entity entity) {
+        Set<QuadTemplate> templates = parseResult.get(EntityProperties.fromEntity(entity));
+        return templates == null ? Set.of() : templates;
     }
 
     public static void setParseResult(ShapeFileParseResult result) {

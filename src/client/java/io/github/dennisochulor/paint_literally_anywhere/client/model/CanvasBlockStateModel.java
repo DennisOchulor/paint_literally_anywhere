@@ -35,8 +35,8 @@ import java.util.List;
 import java.util.function.Predicate;
 
 public class CanvasBlockStateModel extends WrapperBlockStateModel {
-    private static final float OFFSET = 0.0001F;
-    private static final EnumMap<Direction, Vector3fc> OFFSETS = Util.make(() -> {
+    public static final float OFFSET = 0.0001F;
+    public static final EnumMap<Direction, Vector3fc> OFFSETS = Util.make(() -> {
         var map = new EnumMap<Direction, Vector3fc>(Direction.class);
 
         map.put(Direction.UP, new Vector3f(0, OFFSET, 0));
@@ -54,7 +54,7 @@ public class CanvasBlockStateModel extends WrapperBlockStateModel {
         this.wrapped = wrappedModel;
     }
 
-    private static TextureAtlasSprite sprite() {
+    public static TextureAtlasSprite sprite() {
         if (SPRITE == null) {
             SPRITE = Minecraft.getInstance().getAtlasManager()
                     .get(new SpriteId(QuadAtlas.BLOCK.getTextureLocation(), PLAMod.id("block/canvas")));

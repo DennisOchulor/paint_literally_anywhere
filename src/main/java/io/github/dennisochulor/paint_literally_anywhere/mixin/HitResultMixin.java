@@ -1,14 +1,14 @@
 package io.github.dennisochulor.paint_literally_anywhere.mixin;
 
-import io.github.dennisochulor.paint_literally_anywhere.shape.BlockHitResultExt;
+import io.github.dennisochulor.paint_literally_anywhere.shape.HitResultExt;
 import io.github.dennisochulor.paint_literally_anywhere.shape.QuadTemplate;
-import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
-@Mixin(BlockHitResult.class)
-abstract class BlockHitResultMixin implements BlockHitResultExt {
+@Mixin(HitResult.class)
+abstract class HitResultMixin implements HitResultExt {
     @Unique
     private @Nullable QuadTemplate clippedQuad;
 

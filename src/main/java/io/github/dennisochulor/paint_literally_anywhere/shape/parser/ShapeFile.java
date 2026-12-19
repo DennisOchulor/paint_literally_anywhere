@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.dennisochulor.paint_literally_anywhere.OddCodecs;
 import io.github.dennisochulor.paint_literally_anywhere.ParallelListMapCodec;
+import io.github.dennisochulor.paint_literally_anywhere.entity.EntityState;
 import io.github.dennisochulor.paint_literally_anywhere.shape.QuadTemplate;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -21,7 +22,8 @@ public record ShapeFile(
         String namespace,
         String namespaceVersion,
         List<QuadTemplate> templates,
-        Map<BlockState, int[]> blockStates
+        Map<BlockState, int[]> blockStates,
+        Map<EntityState, int[]> entityStates
 ) {
     public static final int LATEST_SCHEMA_VERSION = 1;
     public static final int DEFAULT_MC_DATA_VERSION = 4903; // 26.2 data version by default
@@ -32,7 +34,8 @@ public record ShapeFile(
                     Codec.STRING.fieldOf("namespace").forGetter(ShapeFile::namespace),
                     Codec.STRING.fieldOf("namespaceVersion").forGetter(ShapeFile::namespaceVersion),
                     QuadTemplate.CODEC.listOf().fieldOf("templates").forGetter(ShapeFile::templates),
-                    new ParallelListMapCodec<>(BlockState.CODEC, OddCodecs.INT_ARRAY_CODEC, HashMap::new, true).fieldOf("blockStates").forGetter(ShapeFile::blockStates)
+                    new ParallelListMapCodec<>(BlockState.CODEC, OddCodecs.INT_ARRAY_CODEC, HashMap::new, true).fieldOf("blockStates").forGetter(ShapeFile::blockStates),
+                    new ParallelListMapCodec<>(EntityState.CODEC, OddCodecs.INT_ARRAY_CODEC, HashMap::new, true).fieldOf("entityStates").forGetter(ShapeFile::entityStates)
             ).apply(instance, ShapeFile::new)
     );
 
@@ -43,6 +46,7 @@ public record ShapeFile(
         private final List<QuadTemplate> templates = new ArrayList<>();
         private final Object2IntMap<QuadTemplate> templateToIndex = new Object2IntOpenHashMap<>();
         private final Map<BlockState, int[]> blockStates = new HashMap<>();
+        private final Map<EntityState, int[]> entityStates = new HashMap<>();
 
         public Builder(String namespace, String namespaceVersion) {
             this.namespace = namespace;
@@ -50,6 +54,14 @@ public record ShapeFile(
         }
 
         public void add(BlockState state, List<QuadTemplate> templates) {
+            blockStates.put(state, addTemplates(templates));
+        }
+
+        public void add(EntityState state, List<QuadTemplate> templates) {
+            entityStates.put(state, addTemplates(templates));
+        }
+
+        private int[] addTemplates(List<QuadTemplate> templates) {
             int[] indexes = new int[templates.size()];
 
             for (int i = 0; i < templates.size(); i++) {
@@ -65,7 +77,7 @@ public record ShapeFile(
                 indexes[i] = index;
             }
 
-            blockStates.put(state, indexes);
+            return indexes;
         }
 
         public ShapeFile build() {
@@ -75,7 +87,8 @@ public record ShapeFile(
                     namespace,
                     namespaceVersion,
                     List.copyOf(templates),
-                    Map.copyOf(blockStates)
+                    Map.copyOf(blockStates),
+                    Map.copyOf(entityStates)
             );
         }
     }

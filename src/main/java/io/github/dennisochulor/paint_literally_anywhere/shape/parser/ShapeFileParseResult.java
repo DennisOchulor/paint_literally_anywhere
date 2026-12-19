@@ -1,5 +1,6 @@
 package io.github.dennisochulor.paint_literally_anywhere.shape.parser;
 
+import io.github.dennisochulor.paint_literally_anywhere.entity.EntityState;
 import io.github.dennisochulor.paint_literally_anywhere.shape.QuadTemplate;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
@@ -41,6 +42,28 @@ public class ShapeFileParseResult {
 
         List<QuadTemplate> templates = new ArrayList<>();
         int[] templateIndexes = shapeFile.blockStates().get(state);
+
+        if (templateIndexes == null) {
+            return null;
+        }
+
+        for (int index : templateIndexes) {
+            templates.add(shapeFile.templates().get(index));
+        }
+
+        return Set.copyOf(templates);
+    }
+
+    public @Nullable Set<QuadTemplate> get(EntityState state) {
+        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(state.type());
+        ShapeFile shapeFile = shapeFiles.get(id.getNamespace());
+
+        if (shapeFile == null) {
+            return null;
+        }
+
+        List<QuadTemplate> templates = new ArrayList<>();
+        int[] templateIndexes = shapeFile.entityStates().get(state);
 
         if (templateIndexes == null) {
             return null;
