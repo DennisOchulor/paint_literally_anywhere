@@ -3,6 +3,7 @@ package io.github.dennisochulor.paint_literally_anywhere.client.debug;
 import io.github.dennisochulor.paint_literally_anywhere.ModAttachmentTypes;
 import io.github.dennisochulor.paint_literally_anywhere.shape.BlockStateBaseExt;
 import io.github.dennisochulor.paint_literally_anywhere.shape.QuadTemplate;
+import io.github.dennisochulor.paint_literally_anywhere.shape.ShapeUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.debug.DebugRenderer;
@@ -13,6 +14,7 @@ import net.minecraft.util.Unit;
 import net.minecraft.util.debug.DebugSubscription;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.awt.Color;
@@ -41,24 +43,31 @@ public class QuadsDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             return;
         }
 
+        Set<QuadTemplate> templates = Set.of();
+        Vec3 pos = null;
         if (minecraft.hitResult instanceof BlockHitResult blockHitResult) {
-            BlockPos pos = blockHitResult.getBlockPos();
-            Set<QuadTemplate> templates = ((BlockStateBaseExt) minecraft.level.getBlockState(pos)).pla$quads(minecraft.level, pos);
-
-            int i = 0;
-            for (QuadTemplate template : templates) {
-                Gizmos.rect(
-                        new Vec3(QuadTemplate.unlocalize(template.v0(), pos)),
-                        new Vec3(QuadTemplate.unlocalize(template.v1(), pos)),
-                        new Vec3(QuadTemplate.unlocalize(template.v2(), pos)),
-                        new Vec3(QuadTemplate.unlocalize(template.v3(), pos)),
-                        GizmoStyle.stroke(Color.CYAN.getRGB()) // change to RAINBOW[i] to check for z-fighting quads
-                );
-
-                i = (i + 1) % RAINBOW.length;
-            }
-
-            minecraft.gameRenderer.gameRenderState().levelRenderState.blockOutlineRenderState = null;
+            BlockPos blockPos = blockHitResult.getBlockPos();
+            pos = new Vec3(blockPos);
+            templates = ((BlockStateBaseExt) minecraft.level.getBlockState(blockPos)).pla$quads(minecraft.level, blockPos);
         }
+        else if (minecraft.hitResult instanceof EntityHitResult entityHitResult) {
+            templates = ShapeUtil.getQuadTemplates(entityHitResult.getEntity());
+            pos = entityHitResult.getEntity().position();
+        }
+
+        int i = 0;
+        for (QuadTemplate template : templates) {
+            Gizmos.rect(
+                    new Vec3(QuadTemplate.unlocalize(template.v0(), pos)),
+                    new Vec3(QuadTemplate.unlocalize(template.v1(), pos)),
+                    new Vec3(QuadTemplate.unlocalize(template.v2(), pos)),
+                    new Vec3(QuadTemplate.unlocalize(template.v3(), pos)),
+                    GizmoStyle.stroke(Color.CYAN.getRGB()) // change to RAINBOW[i] to check for z-fighting quads
+            );
+
+            i = (i + 1) % RAINBOW.length;
+        }
+
+        minecraft.gameRenderer.gameRenderState().levelRenderState.blockOutlineRenderState = null;
     }
 }
