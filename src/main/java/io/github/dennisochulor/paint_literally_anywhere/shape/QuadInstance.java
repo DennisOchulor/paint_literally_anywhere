@@ -77,6 +77,24 @@ public record QuadInstance(
         return new RowCol(row, col);
     }
 
+    public RowCol getRowCol(Vector3fc localHitPos, QuadTemplate posedTemplate) {
+        // Find distance from a point to a line
+        Vector3f v0ToHitPos = new Vector3f();
+        localHitPos.sub(posedTemplate.v0(), v0ToHitPos);
+
+        Vector3f refVec = new Vector3f();
+        float colLength = posedTemplate.colVector().length();
+        float rowLength = posedTemplate.rowVector().length();
+
+        // this is not backwards, e.g. distance from colVector (line at top) would give us the row
+        float rowDistance = posedTemplate.colVector().cross(v0ToHitPos, refVec).length() / colLength;
+        float colDistance = posedTemplate.rowVector().cross(v0ToHitPos, refVec).length() / rowLength;
+        int col = (int) (colDistance / colLength * this.cols);
+        int row = (int) (rowDistance / rowLength * this.rows);
+
+        return new RowCol(row, col);
+    }
+
     public int index(int row, int col) {
         return row * cols + col;
     }
@@ -85,11 +103,15 @@ public record QuadInstance(
         return index(rowCol.row(), rowCol.col());
     }
 
-    /**
-     * @return the painted index, or -1 if the pixel was already in the requested state.
-     */
+    public PaintBrushItem.PaintResult paintServer(QuadTemplate posedTemplate, Vector3fc localHitPos, PaintBrushProperties properties, int remainingDurability, boolean shouldUseDurability) {
+        return paintServer(getRowCol(localHitPos, posedTemplate), localHitPos, properties, remainingDurability, shouldUseDurability);
+    }
+
     public PaintBrushItem.PaintResult paintServer(Vector3fc localHitPos, PaintBrushProperties properties, int remainingDurability, boolean shouldUseDurability) {
-        RowCol rowCol = getRowCol(localHitPos);
+        return paintServer(getRowCol(localHitPos), localHitPos, properties, remainingDurability, shouldUseDurability);
+    }
+
+    private PaintBrushItem.PaintResult paintServer(RowCol rowCol, Vector3fc localHitPos, PaintBrushProperties properties, int remainingDurability, boolean shouldUseDurability) {
         int row = rowCol.row();
         int col = rowCol.col();
         int index = index(row, col);

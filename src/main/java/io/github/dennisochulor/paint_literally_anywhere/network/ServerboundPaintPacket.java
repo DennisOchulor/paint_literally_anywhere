@@ -13,8 +13,9 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Objects;
+import java.util.Optional;
 
-public record ServerboundPaintPacket(QuadTemplate template, BlockPos pos, Vec3 hitPos, int entityId) implements CustomPacketPayload {
+public record ServerboundPaintPacket(QuadTemplate template, BlockPos pos, Vec3 hitPos, int entityId, Optional<QuadTemplate> posedTemplate) implements CustomPacketPayload {
     public static final int NO_ENTITY_ID = -1;
     public static final Type<ServerboundPaintPacket> TYPE = new Type<>(PLAMod.id("paint"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundPaintPacket> STREAM_CODEC = StreamCodec.composite(
@@ -22,17 +23,21 @@ public record ServerboundPaintPacket(QuadTemplate template, BlockPos pos, Vec3 h
             BlockPos.STREAM_CODEC, ServerboundPaintPacket::pos,
             Vec3.STREAM_CODEC, ServerboundPaintPacket::hitPos,
             ByteBufCodecs.INT, ServerboundPaintPacket::entityId,
+            ByteBufCodecs.optional(QuadTemplate.STREAM_CODEC), ServerboundPaintPacket::posedTemplate,
             ServerboundPaintPacket::new
     );
 
     public ServerboundPaintPacket(BlockHitResult blockHitResult) {
         this(Objects.requireNonNull(((HitResultExt) blockHitResult).pla$clippedQuad()),
-                blockHitResult.getBlockPos(), blockHitResult.getLocation(), NO_ENTITY_ID);
+                blockHitResult.getBlockPos(), blockHitResult.getLocation(), NO_ENTITY_ID, Optional.empty());
     }
 
     public ServerboundPaintPacket(EntityHitResult entityHitResult) {
-        this(Objects.requireNonNull(((HitResultExt) entityHitResult).pla$clippedQuad()),
-                BlockPos.containing(entityHitResult.getLocation()), entityHitResult.getLocation(), entityHitResult.getEntity().getId());
+        HitResultExt resultExt = (HitResultExt) entityHitResult;
+        this(Objects.requireNonNull(resultExt.pla$clippedQuad()), BlockPos.containing(entityHitResult.getLocation()),
+                entityHitResult.getLocation(), entityHitResult.getEntity().getId(),
+                Optional.of(Objects.requireNonNull(resultExt.pla$posedQuad()))
+        );
     }
 
     @Override

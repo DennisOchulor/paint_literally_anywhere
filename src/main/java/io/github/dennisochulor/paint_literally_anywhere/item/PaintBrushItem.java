@@ -8,6 +8,7 @@ import io.github.dennisochulor.paint_literally_anywhere.network.ServerboundPaint
 import io.github.dennisochulor.paint_literally_anywhere.network.ServerboundPaintbrushUpdatePacket;
 import io.github.dennisochulor.paint_literally_anywhere.shape.BlockStateBaseExt;
 import io.github.dennisochulor.paint_literally_anywhere.shape.QuadTemplate;
+import io.github.dennisochulor.paint_literally_anywhere.shape.ShapeUtil;
 import it.unimi.dsi.fastutil.doubles.Double2DoubleFunction;
 import it.unimi.dsi.fastutil.ints.Int2DoubleFunction;
 import net.minecraft.core.BlockPos;
@@ -29,7 +30,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 import java.awt.Color;
@@ -87,6 +87,7 @@ public class PaintBrushItem extends Item {
         BlockPos pos = packet.pos();
         ItemStack itemStack = player.getMainHandItem();
         PaintBrushProperties properties = itemStack.getOrDefault(ModComponents.PAINT_BRUSH, PaintBrushProperties.DEFAULT);
+        boolean isBlock = packet.entityId() == ServerboundPaintPacket.NO_ENTITY_ID;
 
         // sanity checks - some are copied from vanilla's ServerboundUseItemOnPacket handling
         if (!player.connection.hasClientLoaded() ||
@@ -95,22 +96,22 @@ public class PaintBrushItem extends Item {
                 !itemStack.is(ModItems.PAINT_BRUSH) ||
                 properties.argb() == PaintBrushProperties.EMPTY_COLOR ||
                 // ensure the clipped quad actually exist for the block state
-                !((BlockStateBaseExt) level.getBlockState(pos)).pla$quads(level, pos).contains(packet.template())
+                (isBlock && !((BlockStateBaseExt) level.getBlockState(pos)).pla$quads(level, pos).contains(packet.template()))
         ) {
             return; // simply ignore nonsense packet
         }
 
-        Vector3fc localHitPos = QuadTemplate.localize(packet.hitPos(), pos);
         int remainingDurability = itemStack.getMaxDamage() - itemStack.getDamageValue();
 
         PaintResult result;
-        if (packet.entityId() == ServerboundPaintPacket.NO_ENTITY_ID) {
-            result = ChunkCanvasData.paintServer(level.getChunkAt(pos), packet.template(), pos, localHitPos, properties, remainingDurability, !player.isCreative());
+        if (isBlock) {
+            result = ChunkCanvasData.paintServer(level.getChunkAt(pos), packet.template(), pos, QuadTemplate.localize(packet.hitPos(), pos), properties, remainingDurability, !player.isCreative());
         }
         else {
             Entity entity = level.getEntity(packet.entityId());
             if (entity == null) return;
-            result = EntityCanvasData.paintServer(entity, packet.template(), localHitPos, properties, remainingDurability, !player.isCreative());
+            if (!ShapeUtil.getQuadTemplates(entity).contains(packet.template())) return;
+            result = EntityCanvasData.paintServer(entity, packet.template(), packet.posedTemplate().orElseThrow(), QuadTemplate.localize(packet.hitPos(), entity.position()), properties, remainingDurability, !player.isCreative());
         }
 
         if (properties.tool().consumesDurability && result.pixelsPainted().length > 0) {

@@ -12,6 +12,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
@@ -22,6 +23,7 @@ public record QuadTemplate(
         Vector3fc v2,
         Vector3fc v3,
         Direction direction,
+        String name,
 
         // non-serialized data
         Vector3fc rowVector, // goes along the rows
@@ -34,7 +36,8 @@ public record QuadTemplate(
                         ExtraCodecs.VECTOR3F.fieldOf("v1").forGetter(QuadTemplate::v1),
                         ExtraCodecs.VECTOR3F.fieldOf("v2").forGetter(QuadTemplate::v2),
                         ExtraCodecs.VECTOR3F.fieldOf("v3").forGetter(QuadTemplate::v3),
-                        Direction.CODEC.fieldOf("direction").forGetter(QuadTemplate::direction)
+                        Direction.CODEC.fieldOf("direction").forGetter(QuadTemplate::direction),
+                        Codec.STRING.fieldOf("name").forGetter(QuadTemplate::name)
                 ).apply(instance, QuadTemplate::create)
     );
 
@@ -44,22 +47,37 @@ public record QuadTemplate(
             ByteBufCodecs.VECTOR3F, QuadTemplate::v2,
             ByteBufCodecs.VECTOR3F, QuadTemplate::v3,
             Direction.STREAM_CODEC, QuadTemplate::direction,
+            ByteBufCodecs.STRING_UTF8, QuadTemplate::name,
             QuadTemplate::create
     );
+
+    public static QuadTemplate create(Vector3fc v0, Vector3fc v1, Vector3fc v2, Vector3fc v3, Direction direction) {
+        return create(v0, v1, v2, v3, direction, "");
+    }
 
 
     /**
      * @return the cached {@link QuadTemplate}, always prefer this method instead of using the constructor directly.
      */
-    public static QuadTemplate create(Vector3fc v0, Vector3fc v1, Vector3fc v2, Vector3fc v3, Direction direction) {
+    public static QuadTemplate create(Vector3fc v0, Vector3fc v1, Vector3fc v2, Vector3fc v3, Direction direction, String name) {
         Vector3f colVector = new Vector3f();
         Vector3f rowVector = new Vector3f();
         v1.sub(v0, colVector);
         v3.sub(v0, rowVector);
 
-        QuadTemplate template = new QuadTemplate(v0, v1, v2, v3, direction, rowVector, colVector);
+        QuadTemplate template = new QuadTemplate(v0, v1, v2, v3, direction, name, rowVector, colVector);
         return ShapeUtil.cache(template);
     }
+
+    private QuadTemplate(Vector3fc v0, Vector3fc v1, Vector3fc v2, Vector3fc v3, Direction direction, String name) {
+        Vector3f colVector = new Vector3f();
+        Vector3f rowVector = new Vector3f();
+        v1.sub(v0, colVector);
+        v3.sub(v0, rowVector);
+
+        this(v0, v1, v2, v3, direction, name, rowVector, colVector);
+    }
+
 
     public @Nullable BlockHitResult clip(Vector3fc from, Vector3fc to, BlockPos pos, Vector3fc offset) {
         // find intersection between a line (from/to) and this quad
@@ -159,6 +177,18 @@ public record QuadTemplate(
         };
     }
 
+    public QuadTemplate pose(Matrix4f matrix) {
+        // don't cache these since they will change almost every frame anyway
+        return new QuadTemplate(
+                matrix.transformPosition(v0, new Vector3f()),
+                matrix.transformPosition(v1, new Vector3f()),
+                matrix.transformPosition(v2, new Vector3f()),
+                matrix.transformPosition(v3, new Vector3f()),
+                direction,
+                name
+        );
+    }
+
 
 
     // pos is needed as some blocks extend outside the normal block range
@@ -167,6 +197,14 @@ public record QuadTemplate(
         float x = (float) vec.x() - pos.getX();
         float y = (float) vec.y() - pos.getY();
         float z = (float) vec.z() - pos.getZ();
+
+        return new Vector3f(x, y, z);
+    }
+
+    public static Vector3fc localize(Vec3 vec, Vec3 pos) {
+        float x = (float) (vec.x() - pos.x());
+        float y = (float) (vec.y() - pos.y());
+        float z = (float) (vec.z() - pos.z());
 
         return new Vector3f(x, y, z);
     }

@@ -16,5 +16,7 @@ abstract class EntityRendererMixin<T extends Entity, S extends EntityRenderState
     private void extractQuads(T entity, S state, float partialTicks, CallbackInfo ci) {
         var data = entity.getAttached(ModAttachmentTypes.ENTITY_CANVAS_DATA);
         if (data != null) state.setData(PLAModClient.ENTITY_RENDER_DATA_KEY, data);
+
+        state.setData(PLAModClient.ENTITY_ID, entity.getId());
     }
 }

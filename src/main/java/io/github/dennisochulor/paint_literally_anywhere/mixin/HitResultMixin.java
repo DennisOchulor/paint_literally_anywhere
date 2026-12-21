@@ -12,6 +12,9 @@ abstract class HitResultMixin implements HitResultExt {
     @Unique
     private @Nullable QuadTemplate clippedQuad;
 
+    @Unique
+    private @Nullable QuadTemplate posedQuad;
+
     @Override
     public @Nullable QuadTemplate pla$clippedQuad() {
         return clippedQuad;
@@ -20,5 +23,15 @@ abstract class HitResultMixin implements HitResultExt {
     @Override
     public void pla$setClippedQuad(QuadTemplate clippedQuad) {
         this.clippedQuad = clippedQuad;
+    }
+
+    @Override
+    public @Nullable QuadTemplate pla$posedQuad() {
+        return posedQuad;
+    }
+
+    @Override
+    public void pla$setPosedQuad(QuadTemplate quad) {
+        this.posedQuad = quad;
     }
 }

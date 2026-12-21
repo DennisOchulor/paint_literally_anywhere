@@ -41,7 +41,7 @@ public record EntityCanvasData(
 
 
 
-    public static PaintBrushItem.PaintResult paintServer(Entity entity, QuadTemplate template, Vector3fc localHitPos,
+    public static PaintBrushItem.PaintResult paintServer(Entity entity, QuadTemplate template, QuadTemplate posedTemplate, Vector3fc localHitPos,
                                                          PaintBrushProperties properties, int remainingDurability, boolean shouldUseDurability) {
         if (entity.level().isClientSide()) throw new IllegalStateException("paintServer called on client!");
 
@@ -59,7 +59,7 @@ public record EntityCanvasData(
             quads.add(quad);
         }
 
-        PaintBrushItem.PaintResult result = quad.paintServer(localHitPos, properties, remainingDurability, shouldUseDurability);
+        PaintBrushItem.PaintResult result = quad.paintServer(posedTemplate, localHitPos, properties, remainingDurability, shouldUseDurability);
         if (result.pixelsPainted().length > 0) {
             int argb = properties.argb();
             boolean emissive = properties.emissive();

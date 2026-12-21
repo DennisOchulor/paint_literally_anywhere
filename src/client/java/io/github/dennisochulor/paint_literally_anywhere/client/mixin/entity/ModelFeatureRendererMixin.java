@@ -1,17 +1,21 @@
 package io.github.dennisochulor.paint_literally_anywhere.client.mixin.entity;
 
+import com.google.common.collect.ImmutableMap;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.dennisochulor.paint_literally_anywhere.client.PLAModClient;
+import io.github.dennisochulor.paint_literally_anywhere.client.entity.EntityModelStateCache;
 import io.github.dennisochulor.paint_literally_anywhere.entity.EntityCanvasData;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+
+import java.util.Objects;
 
 @Mixin(ModelFeatureRenderer.class)
 abstract class ModelFeatureRendererMixin {
@@ -27,8 +31,17 @@ abstract class ModelFeatureRendererMixin {
                     original.call(instance, poseStack, buffer, lightCoords, overlayCoords, color);
                 });
             }
-        }
+            else original.call(instance, poseStack, buffer, lightCoords, overlayCoords, color);
 
-        original.call(instance, poseStack, buffer, lightCoords, overlayCoords, color);
+            // Fill the entity pose cache
+            int entityId = Objects.requireNonNull(entityRenderState.getData(PLAModClient.ENTITY_ID));
+            var map = ImmutableMap.<String, PoseStack.Pose>builder();
+            instance.root().visit(poseStack, (pose, partPath, _, _) -> {
+                PoseStack.Pose copy = pose.copy();
+                map.put(partPath, copy);
+            });
+            EntityModelStateCache.setPoses(entityId, map.buildKeepingLast());
+        }
+        else original.call(instance, poseStack, buffer, lightCoords, overlayCoords, color);
     }
 }

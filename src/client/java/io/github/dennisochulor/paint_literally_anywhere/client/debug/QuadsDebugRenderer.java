@@ -1,6 +1,8 @@
 package io.github.dennisochulor.paint_literally_anywhere.client.debug;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.dennisochulor.paint_literally_anywhere.ModAttachmentTypes;
+import io.github.dennisochulor.paint_literally_anywhere.client.entity.EntityModelStateCache;
 import io.github.dennisochulor.paint_literally_anywhere.shape.BlockStateBaseExt;
 import io.github.dennisochulor.paint_literally_anywhere.shape.QuadTemplate;
 import io.github.dennisochulor.paint_literally_anywhere.shape.ShapeUtil;
@@ -13,12 +15,14 @@ import net.minecraft.gizmos.Gizmos;
 import net.minecraft.util.Unit;
 import net.minecraft.util.debug.DebugSubscription;
 import net.minecraft.util.debug.DebugValueAccess;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.awt.Color;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class QuadsDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     public static final DebugSubscription<Unit> DUMMY = new DebugSubscription<>(Unit.STREAM_CODEC);
@@ -51,8 +55,13 @@ public class QuadsDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             templates = ((BlockStateBaseExt) minecraft.level.getBlockState(blockPos)).pla$quads(minecraft.level, blockPos);
         }
         else if (minecraft.hitResult instanceof EntityHitResult entityHitResult) {
-            templates = ShapeUtil.getQuadTemplates(entityHitResult.getEntity());
+            Entity entity = entityHitResult.getEntity();
+            templates = ShapeUtil.getQuadTemplates(entity);
             pos = entityHitResult.getEntity().position();
+            templates = templates.stream().map(t -> {
+                PoseStack.Pose pose = EntityModelStateCache.getPoses(entity.getId()).get(t.name());
+                return pose != null ? t.pose(pose.pose()) : t; // haha t-pose
+            }).collect(Collectors.toSet());
         }
 
         int i = 0;

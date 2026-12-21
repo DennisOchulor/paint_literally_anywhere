@@ -1,5 +1,8 @@
-package io.github.dennisochulor.paint_literally_anywhere.mixin.entity;
+package io.github.dennisochulor.paint_literally_anywhere.client.mixin.entity;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import io.github.dennisochulor.paint_literally_anywhere.client.entity.EntityModelStateCache;
+import io.github.dennisochulor.paint_literally_anywhere.shape.HitResultExt;
 import io.github.dennisochulor.paint_literally_anywhere.shape.QuadTemplate;
 import io.github.dennisochulor.paint_literally_anywhere.shape.ShapeUtil;
 import net.minecraft.core.Direction;
@@ -20,6 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -58,18 +62,23 @@ abstract class ProjectileUtilMixin {
 
     @Unique
     private static Result clip(Entity entity, Vector3f from, Vector3f to, Result currentResult) {
-        QuadTemplate clippedQuad = null;
         EntityHitResult entityHitResult = null;
+        HitResultExt resultExt;
         double distance = Double.MAX_VALUE;
         Set<QuadTemplate> templates = ShapeUtil.getQuadTemplates(entity);
+        Map<String, PoseStack.Pose> poseMap = EntityModelStateCache.getPoses(entity.getId());
 
         for (QuadTemplate quad : templates) {
-            if (quad.clip(from, to, entity) instanceof EntityHitResult result) {
+            QuadTemplate posedQuad = quad.pose(poseMap.get(quad.name()).pose());
+
+            if (posedQuad.clip(from, to, entity) instanceof EntityHitResult result) {
                 double d = from.distanceSquared(result.getLocation().toVector3f());
 
-                if (clippedQuad == null || d < distance) {
-                    clippedQuad = quad;
+                if (entityHitResult == null || d < distance) {
                     entityHitResult = result;
+                    resultExt = (HitResultExt) entityHitResult;
+                    resultExt.pla$setClippedQuad(quad);
+                    resultExt.pla$setPosedQuad(posedQuad);
                     distance = d;
                 }
                 else if (d == distance) {
@@ -83,8 +92,10 @@ abstract class ProjectileUtilMixin {
                     Direction quadDir = quad.direction();
 
                     if (quadDir == xDir || quadDir == yDir || quadDir == zDir) {
-                        clippedQuad = quad;
                         entityHitResult = result;
+                        resultExt = (HitResultExt) entityHitResult;
+                        resultExt.pla$setClippedQuad(quad);
+                        resultExt.pla$setPosedQuad(posedQuad);
                     }
                 }
             }

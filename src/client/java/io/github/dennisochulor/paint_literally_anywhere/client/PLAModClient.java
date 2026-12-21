@@ -4,11 +4,13 @@ import io.github.dennisochulor.paint_literally_anywhere.PLAMod;
 import io.github.dennisochulor.paint_literally_anywhere.client.datagen.ModModelProvider;
 import io.github.dennisochulor.paint_literally_anywhere.client.datagen.PaintBrushPredicates;
 import io.github.dennisochulor.paint_literally_anywhere.client.debug.QuadsDebugRenderer;
+import io.github.dennisochulor.paint_literally_anywhere.client.entity.EntityModelStateCache;
 import io.github.dennisochulor.paint_literally_anywhere.client.model.ModModelLoadingPlugin;
 import io.github.dennisochulor.paint_literally_anywhere.entity.EntityCanvasData;
 import io.github.dennisochulor.paint_literally_anywhere.shape.BlockStateBaseExt;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.debug.v1.renderer.DebugRendererRegistry;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -19,6 +21,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 
 public class PLAModClient implements ClientModInitializer {
     public static final RenderStateDataKey<EntityCanvasData> ENTITY_RENDER_DATA_KEY = RenderStateDataKey.create(() -> "pla:entity_render_data_key");
+    public static final RenderStateDataKey<Integer> ENTITY_ID = RenderStateDataKey.create(() -> "pla:entity_id");
     public static final ScopedValue<EntityCanvasData> ENTITY_CANVAS_DATA_SCOPED_VALUE = ScopedValue.newInstance();
 
     @Override
@@ -40,6 +43,10 @@ public class PLAModClient implements ClientModInitializer {
                     )
             )
         );
+
+        ClientEntityEvents.ENTITY_UNLOAD.register((entity, _) -> {
+            EntityModelStateCache.clearPoses(entity.getId());
+        });
 
         if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
             DebugRendererRegistry.register(QuadsDebugRenderer.DUMMY, QuadsDebugRenderer::new);

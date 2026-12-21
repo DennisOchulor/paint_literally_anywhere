@@ -17,6 +17,7 @@
     "entity.EntityModelSetAccessor",
     "entity.EntityRendererMixin",
     "entity.ModelFeatureRendererMixin",
-    "entity.ModelPart$CubeMixin"
+    "entity.ModelPart$CubeMixin",
+    "entity.ProjectileUtilMixin"
   ]
 }

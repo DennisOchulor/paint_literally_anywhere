@@ -122,14 +122,15 @@ public final class ShapeFileGenerator {
                 List<QuadTemplate> templates = new ArrayList<>();
                 Function<ModelPart.Vertex, Vector3fc> converter = v -> new Vector3f(v.worldX(), v.worldY(), v.worldZ());
 
-                layerDefinition.bakeRoot().visit(new PoseStack(), ((_, _, _, cube) -> {
+                layerDefinition.bakeRoot().visit(new PoseStack(), ((_, path, _, cube) -> {
                     for (ModelPart.Polygon polygon : cube.polygons) {
                         templates.add(QuadTemplate.create(
                                 converter.apply(polygon.vertices()[0]),
                                 converter.apply(polygon.vertices()[1]),
                                 converter.apply(polygon.vertices()[2]),
                                 converter.apply(polygon.vertices()[3]),
-                                Arrays.stream(Direction.values()).filter(d -> d.getUnitVec3f().equals(polygon.normal())).findFirst().orElseThrow()
+                                Arrays.stream(Direction.values()).filter(d -> d.getUnitVec3f().equals(polygon.normal())).findFirst().orElseThrow(),
+                                path
                         ));
                     }
                 }));

@@ -12,7 +12,6 @@
     "LevelChunkMixin",
     "PlayerChunkSenderMixin",
     "V1460Mixin",
-    "entity.ProjectileUtilMixin",
     "moving.FallingBlockEntityMixin",
     "moving.PistonBaseBlockMixin",
     "moving.PistonMovingBlockEntityMixin"
