@@ -1,6 +1,5 @@
 package io.github.dennisochulor.paint_literally_anywhere.client.mixin.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.dennisochulor.paint_literally_anywhere.client.entity.EntityModelStateCache;
 import io.github.dennisochulor.paint_literally_anywhere.shape.HitResultExt;
 import io.github.dennisochulor.paint_literally_anywhere.shape.QuadTemplate;
@@ -13,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -66,10 +66,10 @@ abstract class ProjectileUtilMixin {
         HitResultExt resultExt;
         double distance = Double.MAX_VALUE;
         Set<QuadTemplate> templates = ShapeUtil.getQuadTemplates(entity);
-        Map<String, PoseStack.Pose> poseMap = EntityModelStateCache.getPoses(entity.getId());
+        Map<String, Matrix4f> poseMap = EntityModelStateCache.getPoses(entity.getId());
 
         for (QuadTemplate quad : templates) {
-            QuadTemplate posedQuad = quad.pose(poseMap.get(quad.name()).pose());
+            QuadTemplate posedQuad = quad.pose(poseMap.get(quad.name()));
 
             if (posedQuad.clip(from, to, entity) instanceof EntityHitResult result) {
                 double d = from.distanceSquared(result.getLocation().toVector3f());

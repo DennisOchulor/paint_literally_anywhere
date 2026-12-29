@@ -22,7 +22,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 public class PLAModClient implements ClientModInitializer {
     public static final RenderStateDataKey<EntityCanvasData> ENTITY_RENDER_DATA_KEY = RenderStateDataKey.create(() -> "pla:entity_render_data_key");
     public static final RenderStateDataKey<Integer> ENTITY_ID = RenderStateDataKey.create(() -> "pla:entity_id");
-    public static final ScopedValue<EntityCanvasData> ENTITY_CANVAS_DATA_SCOPED_VALUE = ScopedValue.newInstance();
 
     @Override
     public void onInitializeClient() {
@@ -45,7 +44,7 @@ public class PLAModClient implements ClientModInitializer {
         );
 
         ClientEntityEvents.ENTITY_UNLOAD.register((entity, _) -> {
-            EntityModelStateCache.clearPoses(entity.getId());
+            EntityModelStateCache.clear(entity.getId());
         });
 
         if (FabricLoader.getInstance().isDevelopmentEnvironment()) {

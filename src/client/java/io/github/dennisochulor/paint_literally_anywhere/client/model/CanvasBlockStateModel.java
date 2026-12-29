@@ -54,7 +54,7 @@ public class CanvasBlockStateModel extends WrapperBlockStateModel {
         this.wrapped = wrappedModel;
     }
 
-    public static TextureAtlasSprite sprite() {
+    private static TextureAtlasSprite sprite() {
         if (SPRITE == null) {
             SPRITE = Minecraft.getInstance().getAtlasManager()
                     .get(new SpriteId(QuadAtlas.BLOCK.getTextureLocation(), PLAMod.id("block/canvas")));

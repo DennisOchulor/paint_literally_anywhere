@@ -15,9 +15,9 @@
     "ItemModelGeneratorMixin",
     "ModelManagerMixin",
     "entity.EntityModelSetAccessor",
+    "entity.EntityRenderDispatcherMixin",
     "entity.EntityRendererMixin",
     "entity.ModelFeatureRendererMixin",
-    "entity.ModelPart$CubeMixin",
     "entity.ProjectileUtilMixin"
   ]
 }

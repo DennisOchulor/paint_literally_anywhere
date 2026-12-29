@@ -125,11 +125,10 @@ public record QuadTemplate(
 
     public @Nullable EntityHitResult clip(Vector3fc from, Vector3fc to, Entity entity) {
         // find intersection between a line (from/to) and this quad
-        Vec3 pos = entity.position();
-        Vector3fc v0 = unlocalize(this.v0, pos);
-        Vector3fc v1 = unlocalize(this.v1, pos);
-        Vector3fc v2 = unlocalize(this.v2, pos);
-        Vector3fc v3 = unlocalize(this.v3, pos);
+        Vector3fc v0 = unlocalize(this.v0, entity);
+        Vector3fc v1 = unlocalize(this.v1, entity);
+        Vector3fc v2 = unlocalize(this.v2, entity);
+        Vector3fc v3 = unlocalize(this.v3, entity);
 
         // (v1 - v0) x (v2 - v0)
         Vector3fc normal = v1.sub(v0, new Vector3f()).cross(v2.sub(v0, new Vector3f()));
@@ -223,5 +222,9 @@ public record QuadTemplate(
         float z = (float) (pos.z() + vec.z());
 
         return new Vector3f(x, y, z);
+    }
+
+    public static Vector3fc unlocalize(Vector3fc vec, Entity entity) {
+        return unlocalize(vec, entity.position());
     }
 }
