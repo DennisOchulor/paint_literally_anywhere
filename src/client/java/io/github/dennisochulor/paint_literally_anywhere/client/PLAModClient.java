@@ -1,5 +1,6 @@
 package io.github.dennisochulor.paint_literally_anywhere.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.dennisochulor.paint_literally_anywhere.PLAMod;
 import io.github.dennisochulor.paint_literally_anywhere.client.datagen.ModModelProvider;
 import io.github.dennisochulor.paint_literally_anywhere.client.datagen.PaintBrushPredicates;
@@ -11,10 +12,13 @@ import io.github.dennisochulor.paint_literally_anywhere.shape.BlockStateBaseExt;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.debug.v1.renderer.DebugRendererRegistry;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -49,6 +53,17 @@ public class PLAModClient implements ClientModInitializer {
 
         if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
             DebugRendererRegistry.register(QuadsDebugRenderer.DUMMY, QuadsDebugRenderer::new);
+
+            KeyMapping debugKey = new KeyMapping("PLA Toggle Quad Render Mode", InputConstants.KEY_N, KeyMapping.Category.DEBUG);
+            KeyMappingHelper.registerKeyMapping(debugKey);
+
+            ClientTickEvents.END_LEVEL_TICK.register(_ -> {
+                if (debugKey.consumeClick()) {
+                    // noinspection all - consume all additional clicks within the tick
+                    while (debugKey.consumeClick()) {}
+                    QuadsDebugRenderer.toggleRenderMode();
+                }
+            });
         }
     }
 }

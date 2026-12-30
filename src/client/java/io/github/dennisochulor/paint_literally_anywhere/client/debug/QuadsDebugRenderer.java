@@ -30,7 +30,8 @@ public class QuadsDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     public static final DebugSubscription<Unit> DUMMY = new DebugSubscription<>(Unit.STREAM_CODEC);
     private static final int[] RAINBOW = new int[]{Color.RED.getRGB(), Color.YELLOW.getRGB(),
             Color.GREEN.getRGB(), Color.CYAN.getRGB(), Color.BLUE.getRGB(), Color.MAGENTA.getRGB()};
-    private static final boolean ENABLED = false;
+    private static final boolean ENABLED = true;
+    private static boolean shouldRender = false;
 
     private final Minecraft minecraft;
 
@@ -38,9 +39,14 @@ public class QuadsDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.minecraft = minecraft;
     }
 
+    public static void toggleRenderMode() {
+        shouldRender = !shouldRender;
+    }
+
     @Override
     public void emitGizmos(double camX, double camY, double camZ, DebugValueAccess debugValues, Frustum frustum, float partialTicks) {
         if (!ENABLED ||
+                !shouldRender ||
                 minecraft.player == null ||
                 minecraft.level == null ||
                 // else pla$quads() may explode
