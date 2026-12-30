@@ -30,6 +30,7 @@ public final class EntityProperties {
             properties.add("baby");
             path = path.replace("_baby", "");
         }
+
         if (path.contains("cold")) {
             properties.add("cold");
             path = path.replace("cold_", "");
@@ -38,6 +39,7 @@ public final class EntityProperties {
             properties.add("warm");
             path = path.replace("warm_", "");
         }
+
         if (path.contains("large")) {
             properties.add("large");
             path = path.replace("_large", "");

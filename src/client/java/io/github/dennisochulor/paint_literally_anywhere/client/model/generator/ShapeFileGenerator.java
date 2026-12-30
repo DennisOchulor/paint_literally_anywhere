@@ -115,6 +115,8 @@ public final class ShapeFileGenerator {
             LayerDefinition layerDefinition = entry.getValue();
             Identifier id = location.model();
 
+            // For now we do not handle layers, just the base main model
+            if (!location.layer().equals("main")) continue;
             if (!namespacesToGenerate.containsKey(id.getNamespace())) continue;
 
             EntityState state = EntityProperties.fromModel(id);
