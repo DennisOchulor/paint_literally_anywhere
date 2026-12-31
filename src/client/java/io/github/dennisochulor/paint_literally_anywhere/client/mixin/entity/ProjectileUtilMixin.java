@@ -69,7 +69,9 @@ abstract class ProjectileUtilMixin {
         Map<String, Matrix4f> poseMap = EntityModelStateCache.getPoses(entity.getId());
 
         for (QuadTemplate quad : templates) {
-            QuadTemplate posedQuad = quad.pose(poseMap.get(quad.name()));
+            Matrix4f pose = poseMap.get(quad.name());
+            if (pose == null) continue; // no pose? just assume it is not rendering so no clip as well
+            QuadTemplate posedQuad = quad.pose(pose);
 
             if (posedQuad.clip(from, to, entity) instanceof EntityHitResult result) {
                 double d = from.distanceSquared(result.getLocation().toVector3f());

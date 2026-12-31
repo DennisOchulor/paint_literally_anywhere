@@ -22,6 +22,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3fc;
 
 import java.awt.Color;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -56,6 +57,7 @@ public class QuadsDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         Set<QuadTemplate> templates = Set.of();
+        Set<String> redColorQuads = new HashSet<>(); // for quads with no pose
         Function<Vector3fc, Vec3> unlocalizer = null;
         if (minecraft.hitResult instanceof BlockHitResult blockHitResult) {
             BlockPos blockPos = blockHitResult.getBlockPos();
@@ -68,7 +70,11 @@ public class QuadsDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             templates = ShapeUtil.getQuadTemplates(entity);
             templates = templates.stream().map(t -> {
                 Matrix4f pose = EntityModelStateCache.getPoses(entity.getId()).get(t.name());
-                return pose != null ? t.pose(pose) : t; // haha t-pose
+                if (pose != null) return t.pose(pose); // haha t-pose
+                else {
+                    redColorQuads.add(t.name());
+                    return t;
+                }
             }).collect(Collectors.toSet());
         }
 
@@ -79,7 +85,8 @@ public class QuadsDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
                     unlocalizer.apply(template.v1()),
                     unlocalizer.apply(template.v2()),
                     unlocalizer.apply(template.v3()),
-                    GizmoStyle.stroke(Color.CYAN.getRGB()) // change to RAINBOW[i] to check for z-fighting quads
+                    // change to RAINBOW[i] to check for z-fighting quads
+                    GizmoStyle.stroke(redColorQuads.contains(template.name()) ? Color.RED.getRGB() : Color.CYAN.getRGB())
             ).setAlwaysOnTop();
 
             i = (i + 1) % RAINBOW.length;

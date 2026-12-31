@@ -19,6 +19,7 @@
     "entity.EntityRenderDispatcherMixin",
     "entity.EntityRendererMixin",
     "entity.ModelFeatureRendererMixin",
+    "entity.ModelPartMixin",
     "entity.ProjectileUtilMixin"
   ]
 }

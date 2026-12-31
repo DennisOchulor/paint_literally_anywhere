@@ -20,12 +20,14 @@ import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public class PLAModClient implements ClientModInitializer {
     public static final RenderStateDataKey<EntityCanvasData> ENTITY_RENDER_DATA_KEY = RenderStateDataKey.create(() -> "pla:entity_render_data_key");
     public static final RenderStateDataKey<Integer> ENTITY_ID = RenderStateDataKey.create(() -> "pla:entity_id");
+    public static final ScopedValue<ModelPart> MODEL_PART_SCOPED_VALUE = ScopedValue.newInstance();
 
     @Override
     public void onInitializeClient() {

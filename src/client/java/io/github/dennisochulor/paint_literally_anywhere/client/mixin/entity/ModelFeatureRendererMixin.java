@@ -7,6 +7,7 @@ import io.github.dennisochulor.paint_literally_anywhere.client.PLAModClient;
 import io.github.dennisochulor.paint_literally_anywhere.client.entity.EntityCanvasRenderer;
 import io.github.dennisochulor.paint_literally_anywhere.client.entity.EntityModelStateCache;
 import io.github.dennisochulor.paint_literally_anywhere.entity.EntityCanvasData;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer;
@@ -58,6 +59,9 @@ abstract class ModelFeatureRendererMixin<Submit extends SubmitNode> extends Rend
             var invertedMap = ImmutableMap.<String, Matrix4f>builder();
             var nonInvertedMap = ImmutableMap.<String, PoseStack.Pose>builder();
             submit.model().root().visit(this.poseStack, (pose, partPath, _, _) -> {
+                ModelPart modelPart = PLAModClient.MODEL_PART_SCOPED_VALUE.get();
+
+                if (!modelPart.visible || modelPart.skipDraw) return;
                 if (hasPaint) nonInvertedMap.put(partPath, pose.copy());
 
                 // Remove the camera-specific transforms
