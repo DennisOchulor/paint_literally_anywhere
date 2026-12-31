@@ -132,7 +132,7 @@ public final class ShapeFileGenerator {
                                 converter.apply(polygon.vertices()[2]),
                                 converter.apply(polygon.vertices()[3]),
                                 Arrays.stream(Direction.values()).filter(d -> d.getUnitVec3f().equals(polygon.normal())).findFirst().orElseThrow(),
-                                path
+                                path.startsWith("/root") ? path.substring(5) : path
                         ));
                     }
                 }));
