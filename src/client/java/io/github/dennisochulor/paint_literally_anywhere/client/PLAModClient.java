@@ -11,12 +11,12 @@ import io.github.dennisochulor.paint_literally_anywhere.entity.EntityCanvasData;
 import io.github.dennisochulor.paint_literally_anywhere.shape.BlockStateBaseExt;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.debug.v1.renderer.DebugRendererRegistry;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
@@ -49,9 +49,10 @@ public class PLAModClient implements ClientModInitializer {
             )
         );
 
-        ClientEntityEvents.ENTITY_UNLOAD.register((entity, _) -> {
-            EntityModelStateCache.clear(entity.getId());
-        });
+        // Some entities render multiple models per frame, so model poses are accumulated for one frame
+        // Poses must be cleared every frame after all ticking and gizmo rendering, but before submission
+        // Thus right after all extraction works
+        LevelExtractionEvents.END_EXTRACTION.register(_ -> EntityModelStateCache.clearAll());
 
         if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
             DebugRendererRegistry.register(QuadsDebugRenderer.DUMMY, QuadsDebugRenderer::new);

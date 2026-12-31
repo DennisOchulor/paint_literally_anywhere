@@ -69,7 +69,7 @@ abstract class ModelFeatureRendererMixin<Submit extends SubmitNode> extends Rend
                 invertMatrix.mul(copy, copy);
                 invertedMap.put(partPath, copy);
             });
-            EntityModelStateCache.setPoses(entityId, invertedMap.buildKeepingLast());
+            EntityModelStateCache.addPoses(entityId, invertedMap.buildKeepingLast());
 
             if (hasPaint) {
                 var map = nonInvertedMap.buildKeepingLast();

@@ -1,5 +1,6 @@
 package io.github.dennisochulor.paint_literally_anywhere.client.entity;
 
+import com.google.common.collect.ImmutableMap;
 import org.joml.Matrix4f;
 
 import java.util.HashMap;
@@ -16,8 +17,18 @@ public final class EntityModelStateCache {
         return map != null ? map : Map.of();
     }
 
-    public static void setPoses(int entityId, Map<String, Matrix4f> poses) {
-        PARTS.put(entityId, poses);
+    public static void addPoses(int entityId, Map<String, Matrix4f> poses) {
+        PARTS.compute(entityId, (_, val) -> {
+            if (val == null) val = poses;
+            else {
+                var builder = ImmutableMap.<String, Matrix4f>builder();
+                builder.putAll(val);
+                builder.putAll(poses);
+                val = builder.buildKeepingLast();
+            }
+
+            return val;
+        });
     }
 
     public static Matrix4f getInvert(int entityId) {
@@ -28,8 +39,8 @@ public final class EntityModelStateCache {
         INVERTS.put(entityId, invertMatrix);
     }
 
-    public static void clear(int entityId) {
-        PARTS.remove(entityId);
-        INVERTS.remove(entityId);
+    public static void clearAll() {
+        PARTS.clear();
+        INVERTS.clear();
     }
 }
