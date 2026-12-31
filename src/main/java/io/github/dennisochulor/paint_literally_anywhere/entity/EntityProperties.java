@@ -55,7 +55,7 @@ public final class EntityProperties {
             path = path.replace("_small", "");
         }
 
-        if (path.contains("slim")) {
+        if (path.equals("player_slim")) {
             properties.add("slim");
             path = path.replace("_slim", "");
         }
