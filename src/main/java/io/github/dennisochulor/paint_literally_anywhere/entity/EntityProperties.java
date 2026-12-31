@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.chicken.Chicken;
@@ -11,6 +12,7 @@ import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.animal.fish.Salmon;
 import net.minecraft.world.entity.animal.fish.TropicalFish;
 import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.player.PlayerModelType;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
@@ -53,6 +55,11 @@ public final class EntityProperties {
             path = path.replace("_small", "");
         }
 
+        if (path.contains("slim")) {
+            properties.add("slim");
+            path = path.replace("_slim", "");
+        }
+
         EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.getOptional(id.withPath(path)).orElse(null);
         if (entityType != null) {
             return new EntityState(entityType, properties.build());
@@ -87,6 +94,10 @@ public final class EntityProperties {
         else if (entity instanceof Salmon salmon) {
             String variant = salmon.getVariant().getSerializedName();
             if (!variant.equals("medium")) properties.add(variant);
+        }
+        else if (entity instanceof Avatar avatar) {
+            PlayerModelType modelType = ((AvatarExt) avatar).pla$modelType();
+            if (modelType == PlayerModelType.SLIM) properties.add("slim");
         }
 
         return new EntityState(entity.getType(), properties.build());

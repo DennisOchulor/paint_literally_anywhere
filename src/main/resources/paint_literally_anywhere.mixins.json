@@ -16,6 +16,9 @@
     "moving.PistonBaseBlockMixin",
     "moving.PistonMovingBlockEntityMixin"
   ],
+  "server": [
+    "entity.AvatarDedicatedServerMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   },

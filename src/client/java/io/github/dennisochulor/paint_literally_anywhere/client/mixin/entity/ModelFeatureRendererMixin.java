@@ -46,7 +46,7 @@ abstract class ModelFeatureRendererMixin<Submit extends SubmitNode> extends Rend
         );
 
     @Inject(method = "prepareModel", at = @At("TAIL"))
-    private <S> void setScopedValue(ModelFeatureRenderer.Submit<S> submit, CallbackInfo ci) {
+    private <S> void collectPosesAndRender(ModelFeatureRenderer.Submit<S> submit, CallbackInfo ci) {
         if (submit.state() instanceof EntityRenderState entityRenderState) {
             EntityCanvasData data = entityRenderState.getData(PLAModClient.ENTITY_RENDER_DATA_KEY);
             boolean hasPaint = data != null;
@@ -71,7 +71,11 @@ abstract class ModelFeatureRendererMixin<Submit extends SubmitNode> extends Rend
                 var map = nonInvertedMap.buildKeepingLast();
                 data.quads().forEach(quad -> {
                     PoseStack.Pose pose = map.get(quad.template().name());
-                    EntityCanvasRenderer.renderPaint(quad, this.getVertexBuilder(RENDER_TYPE), submit, Objects.requireNonNull(pose));
+                    // if pose == null, then the model does not have this quad
+                    // can happen on PlayerCapeModel
+                    if (pose != null) {
+                        EntityCanvasRenderer.renderPaint(quad, this.getVertexBuilder(RENDER_TYPE), submit, pose);
+                    }
                 });
             }
         }

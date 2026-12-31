@@ -14,6 +14,7 @@
     "BlockStateModelSetAccessor",
     "ItemModelGeneratorMixin",
     "ModelManagerMixin",
+    "entity.AvatarClientMixin",
     "entity.EntityModelSetAccessor",
     "entity.EntityRenderDispatcherMixin",
     "entity.EntityRendererMixin",
