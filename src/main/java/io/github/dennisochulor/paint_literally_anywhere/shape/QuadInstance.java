@@ -48,18 +48,23 @@ public record QuadInstance(
     private static final PaintBrushItem.PaintResult EMPTY_RESULT = new PaintBrushItem.PaintResult(EMPTY_ARRAY, null);
     private static final PaintBrushItem.PaintResult DURABILITY_RESULT = new PaintBrushItem.PaintResult(EMPTY_ARRAY, "Insufficient durability");
 
-
-    public QuadInstance(QuadTemplate template, int resolution) {
+    public QuadInstance(QuadTemplate template, int resolution, boolean shouldUseRealPixels) {
         float resPixelLength = 1.0F / resolution;
         int rows = (int) Math.ceil(template.rowVector().length() / resPixelLength);
         int cols = (int) Math.ceil(template.colVector().length() / resPixelLength);
 
-        this(template, rows, cols, resolution, new PixelData(rows, cols));
+        this(template, rows, cols, resolution, shouldUseRealPixels ? new PixelData(rows, cols) : PixelData.DUMMY);
+    }
+
+
+    public QuadInstance(QuadTemplate template, int resolution) {
+        this(template, resolution, true);
     }
 
     public record RowCol(int row, int col) {}
 
-    public RowCol getRowCol(Vector3fc localHitPos) {
+    /// -1 if no clip
+    public int getHitIndex(Vector3fc localHitPos) {
         // Find distance from a point to a line
         Vector3f v0ToHitPos = new Vector3f();
         localHitPos.sub(template.v0(), v0ToHitPos);
@@ -74,23 +79,13 @@ public record QuadInstance(
         int col = (int) (colDistance / colLength * this.cols);
         int row = (int) (rowDistance / rowLength * this.rows);
 
-        return new RowCol(row, col);
+        int index = index(row, col);
+        return index >= rows * cols ? -1 : index;
     }
 
-    public RowCol getRowCol(Vector3fc localHitPos, QuadTemplate posedTemplate) {
-        // Find distance from a point to a line
-        Vector3f v0ToHitPos = new Vector3f();
-        localHitPos.sub(posedTemplate.v0(), v0ToHitPos);
-
-        Vector3f refVec = new Vector3f();
-        float colLength = posedTemplate.colVector().length();
-        float rowLength = posedTemplate.rowVector().length();
-
-        // this is not backwards, e.g. distance from colVector (line at top) would give us the row
-        float rowDistance = posedTemplate.colVector().cross(v0ToHitPos, refVec).length() / colLength;
-        float colDistance = posedTemplate.rowVector().cross(v0ToHitPos, refVec).length() / rowLength;
-        int col = (int) (colDistance / colLength * this.cols);
-        int row = (int) (rowDistance / rowLength * this.rows);
+    public RowCol getRowCol(int index) {
+        int row = (index + 1) / this.cols;
+        int col = index - (row * this.cols);
 
         return new RowCol(row, col);
     }
@@ -103,23 +98,15 @@ public record QuadInstance(
         return index(rowCol.row(), rowCol.col());
     }
 
-    public PaintBrushItem.PaintResult paintServer(QuadTemplate posedTemplate, Vector3fc localHitPos, PaintBrushProperties properties, int remainingDurability, boolean shouldUseDurability) {
-        return paintServer(getRowCol(localHitPos, posedTemplate), localHitPos, properties, remainingDurability, shouldUseDurability);
-    }
-
-    public PaintBrushItem.PaintResult paintServer(Vector3fc localHitPos, PaintBrushProperties properties, int remainingDurability, boolean shouldUseDurability) {
-        return paintServer(getRowCol(localHitPos), localHitPos, properties, remainingDurability, shouldUseDurability);
-    }
-
-    private PaintBrushItem.PaintResult paintServer(RowCol rowCol, Vector3fc localHitPos, PaintBrushProperties properties, int remainingDurability, boolean shouldUseDurability) {
-        int row = rowCol.row();
-        int col = rowCol.col();
-        int index = index(row, col);
-
+    public PaintBrushItem.PaintResult paintServer(int index, PaintBrushProperties properties, int remainingDurability, boolean shouldUseDurability) {
         if (index >= pixels.size()) {
-            PLAMod.LOGGER.warn("Attempt to paint out-of-bounds index {} at {} for template {}", index, localHitPos, template);
+            PLAMod.LOGGER.warn("[SERVER] Attempt to paint out-of-bounds index {} for template {}", index, template);
             return EMPTY_RESULT;
         }
+
+        RowCol rowCol = getRowCol(index);
+        int row = rowCol.row();
+        int col = rowCol.col();
 
         int[] pixelsToPaint = switch (properties.tool()) {
             case FILL -> getFillIndices(index, row, col, properties.argb(), properties.emissive());

@@ -19,7 +19,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
-import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
@@ -50,7 +49,7 @@ public record ChunkCanvasData(
 
 
 
-    public static PaintBrushItem.PaintResult paintServer(LevelChunk chunk, QuadTemplate template, BlockPos blockPos, Vector3fc localHitPos,
+    public static PaintBrushItem.PaintResult paintServer(LevelChunk chunk, QuadTemplate template, int index, BlockPos blockPos,
                                                          PaintBrushProperties properties, int remainingDurability, boolean shouldUseDurability) {
         if (chunk.getLevel().isClientSide()) throw new IllegalStateException("paintServer called on client!");
 
@@ -69,7 +68,7 @@ public record ChunkCanvasData(
             quads.add(quad);
         }
 
-        PaintBrushItem.PaintResult result = quad.paintServer(localHitPos, properties, remainingDurability, shouldUseDurability);
+        PaintBrushItem.PaintResult result = quad.paintServer(index, properties, remainingDurability, shouldUseDurability);
         if (result.pixelsPainted().length > 0) {
             chunk.markUnsaved(); // ensure attachment saves properly since we might not have called setAttached()
 

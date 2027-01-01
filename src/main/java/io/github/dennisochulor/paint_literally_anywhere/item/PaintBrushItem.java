@@ -7,7 +7,6 @@ import io.github.dennisochulor.paint_literally_anywhere.entity.EntityCanvasData;
 import io.github.dennisochulor.paint_literally_anywhere.network.ServerboundPaintPacket;
 import io.github.dennisochulor.paint_literally_anywhere.network.ServerboundPaintbrushUpdatePacket;
 import io.github.dennisochulor.paint_literally_anywhere.shape.BlockStateBaseExt;
-import io.github.dennisochulor.paint_literally_anywhere.shape.QuadTemplate;
 import io.github.dennisochulor.paint_literally_anywhere.shape.ShapeUtil;
 import it.unimi.dsi.fastutil.doubles.Double2DoubleFunction;
 import it.unimi.dsi.fastutil.ints.Int2DoubleFunction;
@@ -91,12 +90,8 @@ public class PaintBrushItem extends Item {
 
         // sanity checks - some are copied from vanilla's ServerboundUseItemOnPacket handling
         if (!player.connection.hasClientLoaded() ||
-                !player.isWithinBlockInteractionRange(pos, 1.0F) ||
-                !level.mayInteract(player, pos) ||
                 !itemStack.is(ModItems.PAINT_BRUSH) ||
-                properties.argb() == PaintBrushProperties.EMPTY_COLOR ||
-                // ensure the clipped quad actually exist for the block state
-                (isBlock && !((BlockStateBaseExt) level.getBlockState(pos)).pla$quads(level, pos).contains(packet.template()))
+                properties.argb() == PaintBrushProperties.EMPTY_COLOR
         ) {
             return; // simply ignore nonsense packet
         }
@@ -105,13 +100,16 @@ public class PaintBrushItem extends Item {
 
         PaintResult result;
         if (isBlock) {
-            result = ChunkCanvasData.paintServer(level.getChunkAt(pos), packet.template(), pos, QuadTemplate.localize(packet.hitPos(), pos), properties, remainingDurability, !player.isCreative());
+            if (!player.isWithinBlockInteractionRange(pos, 1.0F) || !level.mayInteract(player, pos)) return;
+            if (!((BlockStateBaseExt) level.getBlockState(pos)).pla$quads(level, pos).contains(packet.template())) return;
+            result = ChunkCanvasData.paintServer(level.getChunkAt(pos), packet.template(), packet.index(), pos, properties, remainingDurability, !player.isCreative());
         }
         else {
             Entity entity = level.getEntity(packet.entityId());
             if (entity == null) return;
+            if (!player.isWithinEntityInteractionRange(entity, 1.0F)) return;
             if (!ShapeUtil.getQuadTemplates(entity).contains(packet.template())) return;
-            result = EntityCanvasData.paintServer(entity, packet.template(), packet.posedTemplate().orElseThrow(), QuadTemplate.localize(packet.hitPos(), entity.position()), properties, remainingDurability, !player.isCreative());
+            result = EntityCanvasData.paintServer(entity, packet.template(), packet.index(), properties, remainingDurability, !player.isCreative());
         }
 
         if (properties.tool().consumesDurability && result.pixelsPainted().length > 0) {

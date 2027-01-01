@@ -208,6 +208,10 @@ public record QuadTemplate(
         return new Vector3f(x, y, z);
     }
 
+    public static Vector3fc localize(Vec3 vec, Entity entity) {
+        return localize(vec, entity.position());
+    }
+
     public static Vector3fc unlocalize(Vector3fc vec, BlockPos pos) {
         float x = pos.getX() + vec.x();
         float y = pos.getY() + vec.y();

@@ -37,6 +37,7 @@ public class PixelData {
             ARGBData.STREAM_CODEC, data -> data.argbData,
             PixelData::new
     );
+    public static final PixelData DUMMY = new PixelData(0, 0, new BitSet(0), new ARGBData.FlatARGBData(0));
 
     private final int rows;
     private final int cols;

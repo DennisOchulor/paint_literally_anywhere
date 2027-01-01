@@ -1,6 +1,7 @@
 package io.github.dennisochulor.paint_literally_anywhere.client;
 
 import io.github.dennisochulor.paint_literally_anywhere.ChunkCanvasData;
+import io.github.dennisochulor.paint_literally_anywhere.PLAMod;
 import io.github.dennisochulor.paint_literally_anywhere.client.screen.PaintBrushSettingsScreen;
 import io.github.dennisochulor.paint_literally_anywhere.entity.EntityCanvasData;
 import io.github.dennisochulor.paint_literally_anywhere.item.ModComponents;
@@ -59,13 +60,22 @@ public final class PaintBrushClientInteractions {
             }
 
             HitResult hitResult = clipQuad(player);
-            if (((HitResultExt) hitResult).pla$clippedQuad() != null) {
+            HitResultExt hitResultExt = ((HitResultExt) hitResult);
+            if (hitResultExt.pla$clippedQuad() != null) {
                 // clipped a quad, now tell the server with a custom packet
+                ServerboundPaintPacket packet = null;
+                PaintBrushProperties properties = itemStack.getOrDefault(ModComponents.PAINT_BRUSH, PaintBrushProperties.DEFAULT);
+
                 if (hitResult instanceof BlockHitResult blockHitResult) {
-                    ClientPlayNetworking.send(new ServerboundPaintPacket(blockHitResult));
+                    packet = ServerboundPaintPacket.tryCreateBlock(player.level(), properties, blockHitResult);
                 }
                 else if (hitResult instanceof EntityHitResult entityHitResult) {
-                    ClientPlayNetworking.send(new ServerboundPaintPacket(entityHitResult));
+                    packet = ServerboundPaintPacket.tryCreateEntity(properties, entityHitResult);
+                }
+
+                if (packet != null) ClientPlayNetworking.send(packet);
+                else {
+                    PLAMod.LOGGER.warn("[CLIENT] Attempt to paint out-of-bounds index for template {}", hitResultExt.pla$clippedQuad());
                 }
             }
 
@@ -160,8 +170,7 @@ public final class PaintBrushClientInteractions {
             boolean emissive;
 
             if (instance != null) {
-                QuadInstance.RowCol rowCol = instance.getRowCol(QuadTemplate.localize(hitResult.getLocation(), pos));
-                int index = instance.index(rowCol);
+                int index = instance.getHitIndex(QuadTemplate.localize(hitResult.getLocation(), pos));
                 argb = instance.pixels().getARGB(index);
                 emissive = instance.pixels().isEmissive(index);
             }

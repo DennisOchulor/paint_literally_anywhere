@@ -15,7 +15,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
-import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -41,7 +40,7 @@ public record EntityCanvasData(
 
 
 
-    public static PaintBrushItem.PaintResult paintServer(Entity entity, QuadTemplate template, QuadTemplate posedTemplate, Vector3fc localHitPos,
+    public static PaintBrushItem.PaintResult paintServer(Entity entity, QuadTemplate template, int index,
                                                          PaintBrushProperties properties, int remainingDurability, boolean shouldUseDurability) {
         if (entity.level().isClientSide()) throw new IllegalStateException("paintServer called on client!");
 
@@ -59,7 +58,7 @@ public record EntityCanvasData(
             quads.add(quad);
         }
 
-        PaintBrushItem.PaintResult result = quad.paintServer(posedTemplate, localHitPos, properties, remainingDurability, shouldUseDurability);
+        PaintBrushItem.PaintResult result = quad.paintServer(index, properties, remainingDurability, shouldUseDurability);
         if (result.pixelsPainted().length > 0) {
             int argb = properties.argb();
             boolean emissive = properties.emissive();
