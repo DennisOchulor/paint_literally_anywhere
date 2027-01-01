@@ -22,13 +22,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
@@ -150,16 +151,23 @@ public final class PaintBrushClientInteractions {
         HitResult hitResult = clipQuad(player);
         QuadTemplate template = ((HitResultExt) hitResult).pla$clippedQuad();
         if (template != null) {
+            Vector3fc localHitPos;
             QuadInstance instance;
-            Vec3 pos;
             if (hitResult instanceof BlockHitResult blockHitResult) {
-                BlockPos blockPos = blockHitResult.getBlockPos();
-                pos = new Vec3(blockPos);
-                instance = ChunkCanvasData.getQuadInstance(player.level().getChunkAt(blockPos), blockPos, template);
+                BlockPos pos = blockHitResult.getBlockPos();
+                instance = ChunkCanvasData.getQuadInstance(player.level().getChunkAt(pos), pos, template);
+                localHitPos = QuadTemplate.localize(hitResult.getLocation(), pos);
             }
             else if (hitResult instanceof EntityHitResult entityHitResult) {
-                pos = entityHitResult.getLocation();
-                instance = EntityCanvasData.getQuadInstance(entityHitResult.getEntity(), template);
+                Entity entity = entityHitResult.getEntity();
+                QuadTemplate posedTemplate = Objects.requireNonNull(((HitResultExt) hitResult).pla$posedQuad());
+                localHitPos = QuadTemplate.localize(entityHitResult.getLocation(), entity);
+                instance = EntityCanvasData.getQuadInstance(entity, template);
+
+                if (instance != null) {
+                    instance = new QuadInstance(posedTemplate, instance.rows(), instance.cols(), instance.resolution(), instance.pixels());
+                }
+
             }
             else {
                 throw new IllegalStateException();
@@ -170,7 +178,7 @@ public final class PaintBrushClientInteractions {
             boolean emissive;
 
             if (instance != null) {
-                int index = instance.getHitIndex(QuadTemplate.localize(hitResult.getLocation(), pos));
+                int index = instance.getHitIndex(localHitPos);
                 argb = instance.pixels().getARGB(index);
                 emissive = instance.pixels().isEmissive(index);
             }
