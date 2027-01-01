@@ -2,7 +2,6 @@ package io.github.dennisochulor.paint_literally_anywhere.client.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import io.github.dennisochulor.paint_literally_anywhere.client.model.CanvasBlockStateModel;
 import io.github.dennisochulor.paint_literally_anywhere.shape.PixelData;
 import io.github.dennisochulor.paint_literally_anywhere.shape.QuadInstance;
 import io.github.dennisochulor.paint_literally_anywhere.shape.QuadTemplate;
@@ -19,14 +18,17 @@ public final class EntityCanvasRenderer {
     private EntityCanvasRenderer() {}
 
     public static void renderPaint(QuadInstance instance, VertexConsumer builder, ModelFeatureRenderer.Submit<?> submit, PoseStack.Pose pose) {
+        QuadTemplate posedTemplate = instance.template().pose(pose.pose());
+        instance = new QuadInstance(posedTemplate, instance.rows(), instance.cols(), instance.resolution(), instance.pixels());
+
         PixelData pixels = instance.pixels();
         QuadTemplate template = instance.template();
         Direction direction = template.direction();
         int lightCoords = submit.lightCoords();
         int overlayCoords = submit.overlayCoords();
-        Vector3fc normal = pose.transformNormal(instance.template().direction().getUnitVec3f(), new Vector3f());
+        Vector3fc normal = pose.transformNormal(direction.getUnitVec3f(), new Vector3f());
 
-        Vector3fc offset = CanvasBlockStateModel.OFFSETS.get(direction);
+        //Vector3fc offset = CanvasBlockStateModel.OFFSETS.get(direction);
         int rows = instance.rows();
         int cols = instance.cols();
         int resolution = instance.resolution();
@@ -35,7 +37,6 @@ public final class EntityCanvasRenderer {
         Vector3f refVertex = new Vector3f();
         Vector3f refScalerVec = new Vector3f();
         Vector3f refScalerVec2 = new Vector3f();
-        Vector3f refPosVec = new Vector3f();
         template.rowVector().normalize(step, refVertex);
         template.colVector().normalize(step, refScalerVec);
         Vector3fc rowUnitVec = new Vector3f(refVertex);
@@ -103,13 +104,12 @@ public final class EntityCanvasRenderer {
                 int specificLightCoords = emissive ? LightCoordsUtil.FULL_BRIGHT : lightCoords;
 
                 // set to template v0 first and offset to prevent z-fighting
-                refVertex.set(template.v0()).add(offset);
+                refVertex.set(template.v0());//.add(offset);
 
                 // v0
                 refVertex.add(colUnitVec.mul(col, refScalerVec));
                 refVertex.add(rowUnitVec.mul(row, refScalerVec));
-                pose.pose().transformPosition(refVertex, refPosVec);
-                builder.addVertex(refPosVec.x(), refPosVec.y(), refPosVec.z(), argb, 0, 0, overlayCoords, specificLightCoords, normal.x(), normal.y(), normal.z());
+                builder.addVertex(refVertex.x(), refVertex.y(), refVertex.z(), argb, 0, 0, overlayCoords, specificLightCoords, normal.x(), normal.y(), normal.z());
 
                 // calculate col movement
                 Vector3f colMovementVec = refScalerVec;
@@ -134,18 +134,15 @@ public final class EntityCanvasRenderer {
 
                 // v1 - step col
                 refVertex.add(colMovementVec);
-                pose.pose().transformPosition(refVertex, refPosVec);
-                builder.addVertex(refPosVec.x(), refPosVec.y(), refPosVec.z(), argb, 0, 1, overlayCoords, specificLightCoords, normal.x(), normal.y(), normal.z());
+                builder.addVertex(refVertex.x(), refVertex.y(), refVertex.z(), argb, 0, 1, overlayCoords, specificLightCoords, normal.x(), normal.y(), normal.z());
 
                 // v2 - step row/col
                 refVertex.add(rowMovementVec);
-                pose.pose().transformPosition(refVertex, refPosVec);
-                builder.addVertex(refPosVec.x(), refPosVec.y(), refPosVec.z(), argb, 1, 1, overlayCoords, specificLightCoords, normal.x(), normal.y(), normal.z());
+                builder.addVertex(refVertex.x(), refVertex.y(), refVertex.z(), argb, 1, 1, overlayCoords, specificLightCoords, normal.x(), normal.y(), normal.z());
 
                 // v3 - step row (by going back on col)
                 refVertex.sub(colMovementVec);
-                pose.pose().transformPosition(refVertex, refPosVec);
-                builder.addVertex(refPosVec.x(), refPosVec.y(), refPosVec.z(), argb, 1, 0, overlayCoords, specificLightCoords, normal.x(), normal.y(), normal.z());
+                builder.addVertex(refVertex.x(), refVertex.y(), refVertex.z(), argb, 1, 0, overlayCoords, specificLightCoords, normal.x(), normal.y(), normal.z());
             }
         }
     }
